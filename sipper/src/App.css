@@ -1,0 +1,14 @@
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body, #root {
+  min-height: 100vh; /* Fallback for older browsers */
+  min-height: 100dvh; /* Accounts for dynamic mobile browser address bars */
+  width: 100%;
+}
