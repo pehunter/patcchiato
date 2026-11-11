@@ -1,33 +1,85 @@
 import {
+  Avatar,
   Button,
   Card,
+  CardActionArea,
   CardActions,
   CardContent,
+  CardMedia,
   Chip,
+  Collapse,
   Stack,
   Typography,
 } from "@mui/material";
+import Coffee from "@mui/icons-material/Coffee";
+import Drop from "@mui/icons-material/WaterDrop";
+import ReviewRating from "./ReviewRating";
+import { useState } from "react";
 
-function Review() {
+export type ReviewData = {
+  order: string;
+  pictureURL: string;
+  type: string;
+  milk: string;
+  rating: number;
+  description: string;
+  date: Date;
+};
+
+export type ReviewProps = ReviewData & {
+  selected: boolean;
+};
+
+function Review({
+  order,
+  pictureURL,
+  type,
+  milk,
+  rating,
+  description,
+  date,
+  selected,
+}: ReviewProps) {
   return (
-    <Card sx={{ minWidth: 275 }}>
-      <CardContent>
-        <Typography variant="h5">Mocha Cookie Crumble</Typography>
-        {/* <Stack direction={"column"}> */}
-        {/* <Stack direction={"row"}> */}
-        <Chip label="Latte" size="small" />
-        <Chip label="Oatmilk" size="small" />
-        <Typography variant="body2">
-          well meaning and kindly.
-          <br />
-          {'"a benevolent smile"'}
-        </Typography>
-        {/* </Stack> */}
-        {/* </Stack> */}
-      </CardContent>
-      <CardActions>
-        <Button size="small">Learn More</Button>
-      </CardActions>
+    <Card
+      sx={{
+        minWidth: 400,
+        borderLeft: "none",
+        borderRight: "none",
+      }}
+      variant="outlined"
+    >
+      <CardActionArea
+        sx={{ padding: "0.5em" }}
+        // onClick={(e) => setShowDetails(!showDetails)}
+      >
+        <Stack direction={"row"} sx={{ alignItems: "center" }}>
+          <CardMedia
+            component="img"
+            image={pictureURL}
+            sx={{ width: 65, height: 65 }}
+          />
+          <CardContent>
+            <Typography variant="h5">{order}</Typography>
+            <Stack spacing={1} direction={"row"}>
+              <Chip label={type} size="small" icon={<Coffee />} />
+              <Chip label={milk} size="small" icon={<Drop />} />
+            </Stack>
+
+            <Stack spacing={1} direction={"row"}>
+              <ReviewRating score={rating} />
+            </Stack>
+          </CardContent>
+        </Stack>
+        <Collapse in={selected}>
+          <CardContent sx={{ display: "flex", flexDirection: "column" }}>
+            <Typography variant="body2">{description}</Typography>
+            <Typography variant="caption" sx={{ alignSelf: "flex-end" }}>
+              {date.toDateString()}
+            </Typography>
+          </CardContent>
+        </Collapse>
+      </CardActionArea>
     </Card>
   );
 }
