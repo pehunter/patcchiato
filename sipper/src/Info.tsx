@@ -1,8 +1,18 @@
 import { Paper, Stack, Typography } from "@mui/material";
-import Review, { type ReviewProps } from "./Review";
+import Review, { type ReviewData, type ReviewProps } from "./Review";
+import { useState } from "react";
 
 function Info() {
-  const cardHolder: ReviewProps = {
+  const [activeCard, setActiveCard] = useState<number>(-1);
+
+  const newCardSelected = (id: number) => {
+    if (id === activeCard) {
+      setActiveCard(-1);
+    } else {
+      setActiveCard(id);
+    }
+  };
+  const cardHolder: Partial<ReviewData> = {
     order: "Mocha Cookie Crumble",
     description: `It'll be a Wednesday And I'll be going in this coffee shop Hear
               the barista call an oat milk latte and your name And I look up
@@ -16,13 +26,28 @@ function Info() {
     rating: 60,
     date: new Date(),
     pictureURL: "/public/favicon.svg",
-    selected: true,
   };
   return (
-    <Paper sx={{ height: "100%", width: "33%" }} elevation={1}>
+    <Paper sx={{ height: "100%", width: "30%" }} elevation={1}>
       <Stack>
-        <Review {...cardHolder} />
-        <Review {...cardHolder}></Review>
+        <Review
+          id={0}
+          {...cardHolder}
+          selected={activeCard == 0}
+          onSelect={newCardSelected}
+        />
+        <Review
+          id={1}
+          {...cardHolder}
+          selected={activeCard == 1}
+          onSelect={newCardSelected}
+        ></Review>
+        <Review
+          id={2}
+          {...cardHolder}
+          selected={activeCard == 2}
+          onSelect={newCardSelected}
+        />
       </Stack>
     </Paper>
   );

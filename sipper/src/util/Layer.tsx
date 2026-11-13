@@ -6,7 +6,7 @@ export function Base({ children }: { children: React.ReactNode }) {
   return (
     <Box
       sx={{
-        height: "100%",
+        height: "100vh",
         width: "100%",
         position: "relative",
       }}
@@ -16,10 +16,36 @@ export function Base({ children }: { children: React.ReactNode }) {
   );
 }
 
+//Which side of the window to shift content to
+type Alignment = "left" | "right";
+
 //Container that positions elements on one layer
-export function Layer({ children }: { children: React.ReactNode }) {
+export function Layer({
+  children,
+  alignment = "left",
+}: {
+  children: React.ReactNode;
+  alignment?: Alignment;
+}) {
+  const align = () => {
+    switch (alignment) {
+      case "left":
+        return "flex-start";
+      case "right":
+        return "flex-end";
+      default:
+        return "flex-start";
+    }
+  };
   return (
-    <Box sx={{ position: "absolute", width: "100%", height: "100%" }}>
+    <Box
+      sx={{
+        position: "absolute",
+        width: "100%",
+        height: "100%",
+        justifyItems: align(),
+      }}
+    >
       {children}
     </Box>
   );

@@ -14,9 +14,9 @@ import {
 import Coffee from "@mui/icons-material/Coffee";
 import Drop from "@mui/icons-material/WaterDrop";
 import ReviewRating from "./ReviewRating";
-import { useState } from "react";
 
 export type ReviewData = {
+  id: number;
   order: string;
   pictureURL: string;
   type: string;
@@ -28,9 +28,11 @@ export type ReviewData = {
 
 export type ReviewProps = ReviewData & {
   selected: boolean;
+  onSelect: (id: number) => void;
 };
 
 function Review({
+  id,
   order,
   pictureURL,
   type,
@@ -39,6 +41,7 @@ function Review({
   description,
   date,
   selected,
+  onSelect,
 }: ReviewProps) {
   return (
     <Card
@@ -46,13 +49,11 @@ function Review({
         minWidth: 400,
         borderLeft: "none",
         borderRight: "none",
+        backgroundColor: "inherit",
       }}
       variant="outlined"
     >
-      <CardActionArea
-        sx={{ padding: "0.5em" }}
-        // onClick={(e) => setShowDetails(!showDetails)}
-      >
+      <CardActionArea sx={{ padding: "1em" }} onClick={(e) => onSelect(id)}>
         <Stack direction={"row"} sx={{ alignItems: "center" }}>
           <CardMedia
             component="img"
@@ -61,10 +62,10 @@ function Review({
           />
           <CardContent>
             <Typography variant="h5">{order}</Typography>
-            <Stack spacing={1} direction={"row"}>
+            {/* <Stack spacing={1} direction={"row"}>
               <Chip label={type} size="small" icon={<Coffee />} />
               <Chip label={milk} size="small" icon={<Drop />} />
-            </Stack>
+            </Stack> */}
 
             <Stack spacing={1} direction={"row"}>
               <ReviewRating score={rating} />

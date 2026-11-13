@@ -24,7 +24,7 @@ function App() {
           <LocationMap />
         </Layer>
 
-        <Layer>
+        <Layer alignment="right">
           <Info />
         </Layer>
       </Base>
