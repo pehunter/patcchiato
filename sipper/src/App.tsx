@@ -5,9 +5,11 @@ import {
   ThemeProvider,
   Typography,
 } from "@mui/material";
-import LocationMap from "./Map";
-import Info from "./Info";
+import LocationMap from "./map/Map";
+import Info from "./review/Info";
 import { Base, Layer } from "./util/Layer";
+import { useState } from "react";
+import SearchBar from "./search/SearchBar";
 
 const darkTheme = createTheme({
   palette: {
@@ -15,7 +17,11 @@ const darkTheme = createTheme({
   },
 });
 
+export type UIMode = 'map' | 'review' | 'search'
+
 function App() {
+  const [mode, setMode] = useState<UIMode>('review');
+
   return (
     <ThemeProvider theme={darkTheme}>
       <CssBaseline />
@@ -23,9 +29,13 @@ function App() {
         <Layer>
           <LocationMap />
         </Layer>
+        
+        <Layer alignment="left" z={2}>
+          <SearchBar/>
+        </Layer>
 
-        <Layer alignment="right">
-          <Info />
+        <Layer alignment="right" z={3}>
+          <Info mode={mode}/>
         </Layer>
       </Base>
     </ThemeProvider>

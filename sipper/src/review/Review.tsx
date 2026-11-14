@@ -46,7 +46,6 @@ function Review({
   return (
     <Card
       sx={{
-        minWidth: 400,
         borderLeft: "none",
         borderRight: "none",
         backgroundColor: "inherit",

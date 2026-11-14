@@ -23,9 +23,11 @@ type Alignment = "left" | "right";
 export function Layer({
   children,
   alignment = "left",
+  z = 1
 }: {
   children: React.ReactNode;
   alignment?: Alignment;
+  z?: number;
 }) {
   const align = () => {
     switch (alignment) {
@@ -41,9 +43,15 @@ export function Layer({
     <Box
       sx={{
         position: "absolute",
+        display: 'flex',
         width: "100%",
         height: "100%",
-        justifyItems: align(),
+        justifyContent: align(),
+        zIndex: z,
+        pointerEvents: 'none',
+        '& *': {
+          pointerEvents: 'all'
+        }
       }}
     >
       {children}
