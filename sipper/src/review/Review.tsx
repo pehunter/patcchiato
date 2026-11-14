@@ -1,18 +1,12 @@
 import {
-  Avatar,
-  Button,
   Card,
   CardActionArea,
-  CardActions,
   CardContent,
   CardMedia,
-  Chip,
   Collapse,
   Stack,
   Typography,
 } from "@mui/material";
-import Coffee from "@mui/icons-material/Coffee";
-import Drop from "@mui/icons-material/WaterDrop";
 import ReviewRating from "./ReviewRating";
 
 export type ReviewData = {
