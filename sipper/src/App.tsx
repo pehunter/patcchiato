@@ -41,9 +41,9 @@ function App() {
     console.log(`Result ID selected: ${id}`);
   }, []);
 
-  return <LocationMap />;
-  {
-    /* <ThemeProvider theme={darkTheme}>
+  
+  return (
+    <ThemeProvider theme={darkTheme}>
       <CssBaseline />
       <ModeProvider>
         <Base>
@@ -60,8 +60,9 @@ function App() {
           </Layer>
         </Base>
       </ModeProvider>
-    </ThemeProvider> */
-  }
+    </ThemeProvider>
+  ); 
+  
 }
 
 export default App;

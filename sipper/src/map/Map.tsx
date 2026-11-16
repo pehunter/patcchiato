@@ -1,10 +1,11 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect } from "react";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import "./dark-leaflet.css"
 function LocationMap() {
   return (
     <MapContainer
-      style={{ height: "500px" }}
+      style={{ height: "100vh", width: "100%"}}
       center={[51.505, -0.09]}
       zoom={13}
       scrollWheelZoom={false}

@@ -39,7 +39,8 @@ function SearchBar({ resultSelect }: { resultSelect: (id) => void }) {
   return (
     <Paper
       sx={{
-        margin: "2em",
+        margin: "0.5em",
+        marginLeft: "3.5em",
         padding: "0.5em",
         borderRadius: "20px",
         height: "min-content",
