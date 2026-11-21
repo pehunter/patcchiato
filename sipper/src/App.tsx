@@ -47,9 +47,9 @@ function App() {
       <CssBaseline />
       <ModeProvider>
         <Base>
-          <Layer>
+{/*           <Layer>
             <LocationMap />
-          </Layer>
+          </Layer> */}
 
           <Layer alignment="left" z={2}>
             <SearchBar resultSelect={resultSelected} />
