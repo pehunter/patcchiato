@@ -1,54 +1,144 @@
 pub mod data;
 
-use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
+use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::post;
 use axum::{Json, Router, routing::get};
-use axum::extract::{Path, State};
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::data::Review;
+use crate::data::{AppData, CafeLocation, Review};
 
-
-type AppState = Arc<Mutex<HashMap<u32, Review>>>;
+type AppState = Arc<Mutex<AppData>>;
 
 #[tokio::main]
 async fn main() {
     //Save stored reviews
-    let review_store: AppState = Arc::new(Mutex::new(HashMap::<u32, Review>::new()));
+    let review_store: AppState = Arc::new(Mutex::new(AppData::new()));
 
     let router = Router::new()
-    .route("/coffee", post(make_coffee))
-    .route("/coffee/{id}", get(get_coffee))
-    .with_state(review_store);
-    
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:5432").await.unwrap();
+        .route("/review", post(make_coffee))
+        .route("/review/{id}", get(get_coffee))
+        .route("/location", get(search_location).post(make_location))
+        .route("/location/{id}", get(get_location))
+        .route("/location/{id}/reviews", get(get_review_per_location))
+        .with_state(review_store);
+
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:1989").await.unwrap();
     axum::serve(listener, router).await.unwrap();
 }
 
-async fn get_coffee(Path(id): Path<u32>, State(state): State<AppState>) -> Result<Json<Value>, StatusCode> {
-    let map = state.lock().unwrap();
+async fn get_coffee(
+    Path(id): Path<u32>,
+    State(state): State<AppState>,
+) -> Result<Json<Value>, StatusCode> {
+    let map = &state.lock().unwrap().reviews;
     match map.get(&id) {
         Some(review) => Ok(Json(json!(review))),
-        None => Err(StatusCode::CONFLICT)
+        None => Err(StatusCode::CONFLICT),
     }
 }
 
-async fn make_coffee(State(state): State<AppState>, Json(body): Json<Review>) -> (StatusCode, Json<Value>) {
-    let mut map = state.lock().unwrap();
+async fn make_coffee(
+    State(state): State<AppState>,
+    Json(body): Json<Review>,
+) -> (StatusCode, Json<Value>) {
+    let map = &mut state.lock().unwrap().reviews;
 
     let id = match map.keys().max() {
         Some(item) => item.clone(),
-        None => 0
+        None => 0,
     } + 1;
-    
-    println!("{id}");
-    println!("{}", body.description);
 
-    match map.insert(id, body.clone()) {
-        None => (StatusCode::OK, Json(json!(body))),
-        Some(_) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({})))                
-    } 
+    let mut double = body.clone();
+    double.id = id;
+    let serialized = json!(double);
+
+    match map.insert(double.id, double) {
+        None => (StatusCode::OK, Json(serialized)),
+        Some(_) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({}))),
+    }
+}
+
+async fn get_location(
+    Path(id): Path<u32>,
+    State(state): State<AppState>,
+) -> Result<Json<Value>, StatusCode> {
+    let map = &mut state.lock().unwrap().locations;
+    match map.get(&id) {
+        Some(location) => Ok(Json(json!(location))),
+        None => Err(StatusCode::CONFLICT),
+    }
+}
+
+async fn make_location(
+    State(state): State<AppState>,
+    Json(body): Json<CafeLocation>,
+) -> (StatusCode, Json<Value>) {
+    let map = &mut state.lock().unwrap().locations;
+
+    let id = match map.keys().max() {
+        Some(item) => item.clone(),
+        None => 0,
+    } + 1;
+
+    let mut double = body.clone();
+    double.id = id;
+    let serialized = json!(double);
+
+    match map.insert(double.id, double) {
+        None => (StatusCode::OK, Json(serialized)),
+        Some(_) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({}))),
+    }
+}
+
+async fn get_review_per_location(
+    State(state): State<AppState>,
+    Path(cafe_id): Path<u32>,
+) -> Json<Value> {
+    let reviews = &mut state.lock().unwrap().reviews;
+    // let identified_reviews = Vec::<u32>::new();
+
+    let identified_reviews: Vec<&u32> = reviews
+        .iter()
+        .filter(|review| review.1.location_id == cafe_id)
+        .map(|review| review.0)
+        .collect();
+    Json(json!(identified_reviews))
+}
+
+#[derive(Serialize, Deserialize)]
+struct SearchParams {
+    latitude: Option<f32>,
+    longitude: Option<f32>,
+    name: Option<String>,
+}
+
+async fn search_location(
+    State(state): State<AppState>,
+    Query(params): Query<SearchParams>,
+) -> Json<Value> {
+    let locations = &mut state.lock().unwrap().locations;
+
+    let (lat, long) = (
+        params.latitude.unwrap_or(-1.),
+        params.longitude.unwrap_or(-1.),
+    );
+
+    println!("{lat}, {long}");
+    let keyword = &params.name.unwrap_or("".to_owned());
+
+    let loc_iter: Vec<&CafeLocation> = locations
+        .iter()
+        .filter(|loc| {
+            (lat < 0. || long < 0.)
+                || (f32::abs(lat - loc.1.lat) < 2. && f32::abs(long - loc.1.long) < 2.)
+        })
+        .filter(|loc| (keyword.len() < 3) || loc.1.name.contains(keyword))
+        .map(|loc| loc.1)
+        .collect();
+
+    Json(json!(loc_iter))
 }

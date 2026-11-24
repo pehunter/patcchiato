@@ -1,5 +1,6 @@
 {
   "id": 0,
+  "location_id": 1,
   "order": "brat",
   "picture_url": "aurl",
   "coffee_type": "milk",
