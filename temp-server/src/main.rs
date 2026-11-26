@@ -6,10 +6,11 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::routing::post;
 use axum::{Json, Router, routing::get};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::data::{AppData, CafeLocation, Review};
+
 
 type AppState = Arc<Mutex<AppData>>;
 
@@ -99,7 +100,6 @@ async fn get_review_per_location(
     Path(cafe_id): Path<u32>,
 ) -> Json<Value> {
     let reviews = &mut state.lock().unwrap().reviews;
-    // let identified_reviews = Vec::<u32>::new();
 
     let identified_reviews: Vec<&u32> = reviews
         .iter()
@@ -109,12 +109,13 @@ async fn get_review_per_location(
     Json(json!(identified_reviews))
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Deserialize, Debug)]
 struct SearchParams {
     latitude: Option<f32>,
     longitude: Option<f32>,
     name: Option<String>,
 }
+
 
 async fn search_location(
     State(state): State<AppState>,
@@ -127,8 +128,12 @@ async fn search_location(
         params.longitude.unwrap_or(-1.),
     );
 
-    println!("{lat}, {long}");
-    let keyword = &params.name.unwrap_or("".to_owned());
+    let mut keyword = params.name.unwrap_or("".to_owned());
+    if keyword.len() < 3 {
+        keyword = "".to_string();
+    }
+    
+    println!("{lat}, {long}, {keyword}");
 
     let loc_iter: Vec<&CafeLocation> = locations
         .iter()
@@ -136,7 +141,7 @@ async fn search_location(
             (lat < 0. || long < 0.)
                 || (f32::abs(lat - loc.1.lat) < 2. && f32::abs(long - loc.1.long) < 2.)
         })
-        .filter(|loc| (keyword.len() < 3) || loc.1.name.contains(keyword))
+        .filter(|loc| (keyword.len() < 3) || loc.1.name.contains(&keyword))
         .map(|loc| loc.1)
         .collect();
 
