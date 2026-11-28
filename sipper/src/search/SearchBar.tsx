@@ -1,62 +1,61 @@
-import {
-  Button,
-  Paper,
-  Stack,
-  styled,
-  TextField,
-  Typography,
-} from "@mui/material";
-import { useCallback } from "react";
+import { Button, Paper, Stack, styled, TextField, Typography } from "@mui/material";
+import { useCallback, useContext, useEffect, useState } from "react";
+import { ModeContext } from "../util/ModeProvider";
+import { DataContext } from "../util/DataProvider";
 
 const ResultButton = styled(Button)({
-  textTransform: "none",
-  justifyContent: "flex-start",
-  padding: "0.25em",
-  color: "inherit",
+    textTransform: "none",
+    justifyContent: "flex-start",
+    padding: "0.25em",
 });
 
-type SearchResult = {
-  id: number;
-  name: string;
-};
+function SearchBar() {
+    const [term, setTerm] = useState<string>("");
+    const {mode, setMode} = useContext(ModeContext);
+    const {searchLocations, setLocation, locations, activeLocation} = useContext(DataContext);
 
-function SearchBar({ resultSelect }: { resultSelect: (id) => void }) {
-  const results: SearchResult[] = [
-    {
-      id: 0,
-      name: "Cafe 1",
-    },
-    {
-      id: 1,
-      name: "Cafe 2",
-    },
-    {
-      id: 2,
-      name: "Cafe 3",
-    },
-  ];
+    useEffect(() => {
+        searchLocations({ name: term });
+    }, [term]);
 
-  return (
-    <Paper
-      sx={{
-        margin: "0.5em",
-        marginLeft: "3.5em",
-        padding: "0.5em",
-        borderRadius: "20px",
-        height: "min-content",
-        width: "20%",
-      }}
-    >
-      <TextField variant="standard" fullWidth />
-      <Stack sx={{ padding: "1em" }}>
-        {results.map((result) => (
-          <ResultButton onClick={() => resultSelect(result.id)}>
-            {result.name}
-          </ResultButton>
-        ))}
-      </Stack>
-    </Paper>
-  );
+    return (
+        <Paper
+            sx={{
+                margin: "12px",
+                marginLeft: "3.5em",
+                padding: "1em",
+                height: locations && locations.length > 0 ? "min-content" : "60px",
+                width: "20%",
+            }}
+        >
+            <TextField
+                variant="standard"
+                fullWidth
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+            />
+            {locations && locations.length > 0 && (
+                <Stack sx={{ padding: "1em" }}>
+                    {locations.map((result) => (
+                        <ResultButton
+                            onClick={() => {
+                                setLocation(result);
+                                setMode("review");
+                            }}
+                            color={
+                                activeLocation &&
+                                activeLocation.id === result.id
+                                    ? "primary"
+                                    : "inherit"
+                            }
+                        >
+                            {result.name}
+                        </ResultButton>
+                    ))}
+                </Stack>
+            )}
+        </Paper>
+    );
 }
 
 export default SearchBar;

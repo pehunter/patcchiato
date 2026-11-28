@@ -1,28 +1,36 @@
-import type { LeafletEventHandlerFnMap } from "leaflet";
+import { type LeafletEventHandlerFnMap } from "leaflet";
 import { useContext } from "react";
-import { Marker, Popup, Tooltip } from "react-leaflet";
+import { Marker, Tooltip } from "react-leaflet";
 import { ModeContext } from "../util/ModeProvider";
+import type { LocationData } from "../access/LocationData";
+import { DataContext } from "../util/DataProvider";
 
 type CafeInfo = {
-  name: string;
-  location: [number, number];
+  location: LocationData;
 };
 
-function CafeMarker({ name, location }: CafeInfo) {
+//Display marker for location
+function LocationMarker({ location }: CafeInfo) {
   const { setMode } = useContext(ModeContext);
+  const { setLocation} = useContext(DataContext);
+
+  //Update active location and enter review mode
   const markerEvents: LeafletEventHandlerFnMap = {
-    click: (e) => {
-      console.log("uhh");
+    click: (_) => {
+      setLocation(location);
       setMode("review");
     },
   };
+
+  //Show marker with tooltip displaying name
   return (
-    <Marker position={location}>
-      <Tooltip direction="auto" eventHandlers={markerEvents}>
-        {name}
-      </Tooltip>
-    </Marker>
+      <Marker
+          position={[location.lat, location.long]}
+          eventHandlers={markerEvents}
+      >
+          <Tooltip direction="auto">{location.name}</Tooltip>
+      </Marker>
   );
 }
 
-export default CafeMarker;
+export default LocationMarker;

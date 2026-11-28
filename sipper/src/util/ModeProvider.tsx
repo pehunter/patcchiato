@@ -9,12 +9,12 @@ type ModeContextType = {
 };
 
 export const ModeContext = createContext<ModeContextType>({
-  mode: "review",
-  setMode: null,
+  mode: "map",
+  setMode: () => {},
 });
 
 const ModeProvider = ({ children }: { children: React.ReactNode }) => {
-  const [mode, setMode] = useState<UIMode>("review");
+  const [mode, setMode] = useState<UIMode | undefined>("map");
   return (
     <ModeContext.Provider value={{ mode, setMode }}>
       {children}

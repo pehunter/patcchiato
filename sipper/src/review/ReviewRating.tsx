@@ -9,7 +9,7 @@ function ReviewRating({ score }: { score: number }) {
   return (
     <Stack direction={"row"} spacing={0}>
       {[10, 30, 50, 70, 90].map((threshold) =>
-        threshold <= clampedScore ? <Star /> : <EmptyStar />,
+        threshold <= clampedScore ? <Star color="secondary" /> : <EmptyStar color="disabled" />,
       )}
     </Stack>
   );
