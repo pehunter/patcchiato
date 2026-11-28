@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import ReviewRating from "./ReviewRating";
 import type { ReviewData } from "../access/ReviewData";
+import { kanayaText } from "../util/Misc";
 
 export type ReviewProps = ReviewData & {
   selected: boolean;
@@ -29,18 +30,6 @@ function Review({
   onSelect,
 }: ReviewProps) {
   
-  const kanayaText = (rawString: string) => {
-    return rawString
-        .split(" ")
-        .map((str: string) => {
-            if (str === "with") {
-              return str;
-            }
-            return str.charAt(0).toUpperCase() + str.slice(1);
-        })
-        .join(" ");
-  }
-
   return (
       <Card>
           <CardActionArea sx={{ padding: "1em" }} onClick={(_) => onSelect(id)}>

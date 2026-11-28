@@ -1,10 +1,11 @@
 import { createTheme, CssBaseline, ThemeProvider } from "@mui/material";
 import LocationMap from "./map/Map";
 import Info from "./review/Info";
-import { Base, Layer } from "./util/Layer";
+import { Base, Blocker, Layer } from "./util/Layer";
 import SearchBar from "./search/SearchBar";
 import ModeProvider from "./util/ModeProvider";
 import DataProvider from "./util/DataProvider";
+import { ConstructorContainer } from "./construct/ConstructContainer";
 
 const darkTheme = createTheme({
     palette: {
@@ -33,6 +34,13 @@ const darkTheme = createTheme({
                     borderRight: "none"
                 }
             }
+        },
+        MuiAlert: {
+            styleOverrides: {
+                root: {
+                    padding: "0px"
+                }
+            }
         }
     },
 });
@@ -54,6 +62,14 @@ function App() {
 
                       <Layer alignment="right" z={3}>
                           <Info />
+                      </Layer>
+                      
+                      <Layer alignment="left" z={4}>
+                        <Blocker/>
+                      </Layer>
+
+                      <Layer alignment="center" z={5}>
+                        <ConstructorContainer/>
                       </Layer>
                   </Base>
               </DataProvider>

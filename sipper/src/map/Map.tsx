@@ -1,7 +1,7 @@
 import "leaflet/dist/leaflet.css";
 import { useContext, useEffect, useState } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
-import "./dark-leaflet.css";
+// import "./dark-leaflet.css";
 import LocationMarker from "./CafeMarker";
 import { DataContext } from "../util/DataProvider";
 import { type LocationData } from "../access/LocationData";
