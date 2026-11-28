@@ -1,4 +1,4 @@
-import { createTheme, CssBaseline, ThemeProvider } from "@mui/material";
+import { createTheme, CssBaseline, Stack, ThemeProvider } from "@mui/material";
 import LocationMap from "./map/Map";
 import Info from "./review/Info";
 import { Base, Blocker, Layer } from "./util/Layer";
@@ -6,6 +6,8 @@ import SearchBar from "./search/SearchBar";
 import ModeProvider from "./util/ModeProvider";
 import DataProvider from "./util/DataProvider";
 import { ConstructorContainer } from "./construct/ConstructContainer";
+import LocateSelf from "./search/LocateSelf";
+import LocationProvider from "./util/LocationProvider";
 
 const darkTheme = createTheme({
     palette: {
@@ -13,70 +15,91 @@ const darkTheme = createTheme({
     },
     typography: {
         caption: {
-            color: "rgb(195, 195, 195)"
-        }
+            color: "rgb(195, 195, 195)",
+        },
     },
     components: {
         MuiPaper: {
             defaultProps: {
                 square: true,
-                elevation: 0
+                elevation: 0,
             },
         },
         MuiCard: {
             defaultProps: {
-                variant: "outlined"
+                variant: "outlined",
             },
             styleOverrides: {
                 root: {
                     backgroundColor: "inherit",
                     borderLeft: "none",
-                    borderRight: "none"
-                }
-            }
+                    borderRight: "none",
+                },
+            },
         },
         MuiAlert: {
             styleOverrides: {
                 root: {
-                    padding: "0px"
-                }
-            }
-        }
+                    padding: "0px",
+                },
+            },
+        },
+        MuiButton: {
+            defaultProps: {
+                variant: "text",
+            },
+        },
     },
 });
 
 function App() {
-  return (
-      <ThemeProvider theme={darkTheme}>
-          <CssBaseline />
-          <ModeProvider>
-              <DataProvider>
-                  <Base>
-                      <Layer>
-                          <LocationMap />
-                      </Layer>
+    return (
+        <ThemeProvider theme={darkTheme}>
+            <CssBaseline />
+            <ModeProvider>
+                <DataProvider>
+                    <LocationProvider>
+                        <Base>
+                            <Layer>
+                                <LocationMap />
+                            </Layer>
 
-                      <Layer alignment="left" z={2}>
-                          <SearchBar />
-                      </Layer>
+                            <Layer alignment="left" z={2}>
+                                {/* Top bar elements */}
+                                <Stack
+                                    sx={{
+                                        margin: "12px",
+                                        marginLeft: "3.5em",
+                                        width: "30vh",
+                                    }}
+                                    direction={"row"}
+                                    spacing={2}
+                                >
+                                    <SearchBar />
+                                    <LocateSelf />
+                                </Stack>
+                            </Layer>
 
-                      <Layer alignment="right" z={3}>
-                          <Info />
-                      </Layer>
-                      
-                      <Layer alignment="left" z={4}>
-                        <Blocker/>
-                      </Layer>
+                            <Layer alignment="bottom" z={5}>
+                                <Stack
+                                    sx={{
+                                        margin: "12px",
+                                    }}
+                                    direction={"row"}
+                                >
+                                    <ConstructorContainer />
+                                </Stack>
+                            </Layer>
 
-                      <Layer alignment="center" z={5}>
-                        <ConstructorContainer/>
-                      </Layer>
-                  </Base>
-              </DataProvider>
-          </ModeProvider>
-      </ThemeProvider>
-  ); 
-  
+                            <Layer alignment="right" z={3}>
+                                <Info />
+                            </Layer>
+                        </Base>
+                    </LocationProvider>
+                </DataProvider>
+            </ModeProvider>
+        </ThemeProvider>
+    );
 }
 
 export default App;

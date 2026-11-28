@@ -17,13 +17,13 @@ export function Base({ children }: { children: React.ReactNode }) {
 }
 
 //Which side of the window to shift content to
-type Alignment = "left" | "right" | "center";
+type Alignment = "left" | "right" | "center" | "bottom";
 
 //Container that positions elements on one layer
 export function Layer({
   children,
   alignment = "left",
-  z = 1
+  z = 1,
 }: {
   children: React.ReactNode;
   alignment?: Alignment;
@@ -41,11 +41,13 @@ export function Layer({
         return "flex-start";
     }
   };
-  
+
   const align = () => {
     switch (alignment) {
       case "center":
         return "center";
+      case "bottom":
+        return "flex-end";
       default:
         return "flex-start";
     }
@@ -54,16 +56,16 @@ export function Layer({
     <Box
       sx={{
         position: "absolute",
-        display: 'flex',
+        display: "flex",
         width: "100%",
         height: "100%",
         justifyContent: justify(),
         alignItems: align(),
         zIndex: z,
-        pointerEvents: 'none',
-        '& *': {
-          pointerEvents: 'all'
-        }
+        pointerEvents: "none",
+        "& *": {
+          pointerEvents: "all",
+        },
       }}
     >
       {children}
@@ -73,12 +75,12 @@ export function Layer({
 
 export function Blocker() {
   return (
-      <Box
-          sx={{
-              backgroundColor: "rgba(0,0,0,0.5)",
-              height: "100%",
-              width: "100%"
-          }}
-      />
+    <Box
+      sx={{
+        backgroundColor: "rgba(0,0,0,0.5)",
+        height: "100%",
+        width: "100%",
+      }}
+    />
   );
 }

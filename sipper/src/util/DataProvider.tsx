@@ -6,6 +6,7 @@ import {
     type LocationData,
     type QueryParameters,
 } from "../access/LocationData";
+import type { LatLng } from "leaflet";
 
 type ReviewStateReturn = ReturnType<typeof useState<ReviewData[]>>;
 type LocationStateReturn = ReturnType<typeof useState<LocationData[]>>;
@@ -13,7 +14,7 @@ type LocationStateReturn = ReturnType<typeof useState<LocationData[]>>;
 type DataContextType = {
     reviews: ReviewStateReturn[0];
     locations: LocationStateReturn[0];
-    activeLocation: LocationData | null,
+    activeLocation: LocationData | null;
     setLocation: (location: LocationData) => void;
     searchLocations: (query: QueryParameters) => void;
 };
@@ -29,11 +30,12 @@ export const DataContext = createContext<DataContextType>({
 const DataProvider = ({ children }: { children: React.ReactNode }) => {
     const [reviews, setReviews] = useState<ReviewData[]>([]);
     const [locations, setLocations] = useState<LocationData[]>([]);
-    const [activeLocation, setActiveLocation] = useState<LocationData | null>(null);
+    const [activeLocation, setActiveLocation] = useState<LocationData | null>(
+        null,
+    );
 
     const onNewLocation = async (location: LocationData) => {
         let revs = await retrieveReviewsForLocation(location.id);
-        console.log(revs);
         setReviews(revs);
         setActiveLocation(location);
     };
