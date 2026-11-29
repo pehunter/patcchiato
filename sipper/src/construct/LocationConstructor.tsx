@@ -59,7 +59,7 @@ function LocationConstructor({
       (value) => value.enabled,
     );
 
-    if (enabledErrors.length > 0) {
+    if (enabledErrors.length > 0 || latlong === null) {
       setShowErrors(true);
     } else {
       const newLocation: LocationData = {
@@ -98,7 +98,7 @@ function LocationConstructor({
   }, [submitStatus, setSubmitStatus]);
 
   return (
-    <Grid container spacing={2} sx={{ minWidth: "0" }}>
+    <Grid container spacing={2} sx={{ flexGrow: "1"}}>
       <Grid size={6}>
         <TextField
           id="name"

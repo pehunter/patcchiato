@@ -1,3 +1,4 @@
+import { useMediaQuery, useTheme } from "@mui/material";
 import { createContext, useState } from "react";
 
 type UIMode = "map" | "review" | "search";
@@ -15,6 +16,7 @@ export const ModeContext = createContext<ModeContextType>({
 
 const ModeProvider = ({ children }: { children: React.ReactNode }) => {
   const [mode, setMode] = useState<UIMode | undefined>("map");
+
   return (
     <ModeContext.Provider value={{ mode, setMode }}>
       {children}

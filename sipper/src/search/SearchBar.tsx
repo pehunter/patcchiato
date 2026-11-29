@@ -27,38 +27,43 @@ function SearchBar() {
   }, [term]);
 
   return (
-    <Paper
-      sx={{
-        padding: "1em",
-        height: locations && locations.length > 0 ? "min-content" : "60px",
-      }}
-    >
-      <TextField
-        variant="standard"
-        fullWidth
-        value={term}
-        onChange={(e) => setTerm(e.target.value)}
-      />
-      {locations && locations.length > 0 && (
-        <Stack sx={{ padding: "1em" }}>
-          {locations.map((result) => (
-            <ResultButton
-              onClick={() => {
-                setLocation(result);
-                setMode("review");
-              }}
-              color={
-                activeLocation && activeLocation.id === result.id
-                  ? "primary"
-                  : "inherit"
-              }
-            >
-              {result.name}
-            </ResultButton>
-          ))}
-        </Stack>
-      )}
-    </Paper>
+      <Paper
+          sx={{
+              padding: "1em",
+              height: "min-content",
+              flexGrow: "1",
+          }}
+      >
+          <TextField
+              variant="standard"
+              fullWidth
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+              onClick={(e) => setMode("search")}
+          />
+          {mode === "search" && locations && locations.length > 0 && (
+              <Stack sx={{ padding: "1em" }}>
+                  {locations
+                      .slice(0, Math.min(8, locations.length))
+                      .map((result) => (
+                          <ResultButton
+                              onClick={() => {
+                                  setLocation(result);
+                                  setMode("review");
+                              }}
+                              color={
+                                  activeLocation &&
+                                  activeLocation.id === result.id
+                                      ? "primary"
+                                      : "inherit"
+                              }
+                          >
+                              {result.name}
+                          </ResultButton>
+                      ))}
+              </Stack>
+          )}
+      </Paper>
   );
 }
 

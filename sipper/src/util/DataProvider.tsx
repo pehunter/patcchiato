@@ -1,4 +1,4 @@
-import { createContext, useState } from "react";
+import { createContext, useCallback, useEffect, useState } from "react";
 import type { ReviewData } from "../access/ReviewData";
 import {
     retrieveReviewsForLocation,
@@ -33,7 +33,14 @@ const DataProvider = ({ children }: { children: React.ReactNode }) => {
     const [activeLocation, setActiveLocation] = useState<LocationData | null>(
         null,
     );
-
+    
+    const setNewLocations = useCallback((locs: LocationData[]) => {
+        setLocations(locs);
+        if (locs.length > 0) {
+            onNewLocation(locs[0]);
+        }
+    }, [setActiveLocation, setLocations])
+    
     const onNewLocation = async (location: LocationData) => {
         let revs = await retrieveReviewsForLocation(location.id);
         setReviews(revs);
@@ -44,9 +51,9 @@ const DataProvider = ({ children }: { children: React.ReactNode }) => {
         console.log("--searching--");
         console.log(JSON.stringify(query));
         let locs = await searchLocations(query);
-        setLocations(locs);
+        setNewLocations(locs);
     };
-
+    
     return (
         <DataContext.Provider
             value={{
