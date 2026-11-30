@@ -1,4 +1,4 @@
-import { createContext, useCallback, useEffect, useState } from "react";
+import { createContext, useCallback, useState } from "react";
 import type { ReviewData } from "../access/ReviewData";
 import {
     retrieveReviewsForLocation,
@@ -6,7 +6,6 @@ import {
     type LocationData,
     type QueryParameters,
 } from "../access/LocationData";
-import type { LatLng } from "leaflet";
 
 type ReviewStateReturn = ReturnType<typeof useState<ReviewData[]>>;
 type LocationStateReturn = ReturnType<typeof useState<LocationData[]>>;

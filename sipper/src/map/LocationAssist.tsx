@@ -1,4 +1,3 @@
-import { Snackbar } from "@mui/material";
 import { useContext, useEffect, useRef, useState } from "react";
 import type { LocationData } from "../access/LocationData";
 import { DataContext } from "../util/DataProvider";
@@ -9,30 +8,36 @@ import { ModeContext } from "../util/ModeProvider";
 //Centers the map display onto the new active location if it is changed
 //Also handles locating client when requested
 function LocationAssist() {
-    const {setMode} = useContext(ModeContext);
-    const [errorSnack, setErrorSnack] = useState<boolean>(true);
+    const { setMode } = useContext(ModeContext);
     const [lastLocation, setLastLocation] = useState<LocationData | null>(null);
     const { activeLocation, searchLocations } = useContext(DataContext);
-    const { requestedLocation, setRequestedLocation, setClientLocation } =
-        useContext(LocationContext);
+    const {
+        requestedLocation,
+        setRequestedLocation,
+        setClientLocation,
+        locationFailedTrigger,
+    } = useContext(LocationContext);
     const issuedLocation = useRef<boolean>(false);
     const map = useMap();
 
     useMapEvents({
-        click: (event) => {
-            setMode('map');
+        click: (_) => {
+            setMode("map");
         },
         locationfound: (event) => {
             //Update client location
             console.log(event.latlng);
             setClientLocation(event.latlng);
             setRequestedLocation(false);
-            
+
             //Search that location
-            searchLocations({latitude: event.latlng.lat, longitude: event.latlng.lng});
+            searchLocations({
+                latitude: event.latlng.lat,
+                longitude: event.latlng.lng,
+            });
         },
-        locationerror: (event) => {
-            setErrorSnack(true);
+        locationerror: (_) => {
+            locationFailedTrigger();
             setRequestedLocation(false);
         },
     });
@@ -52,11 +57,6 @@ function LocationAssist() {
     //Handle map panning on new location
     useEffect(() => {
         if (activeLocation && lastLocation !== activeLocation) {
-            //Offset marker center so it centers at 70% width
-            // const viewBounds = map.getBounds();
-            // const longOffset =
-                // (viewBounds.getEast() - viewBounds.getWest()) * 0.15;
-
             //Pan to location
             map.panTo([activeLocation.lat, activeLocation.long]);
 
@@ -65,15 +65,7 @@ function LocationAssist() {
         }
     }, [map, activeLocation, lastLocation, setLastLocation]);
 
-    return (
-        <Snackbar
-            open={errorSnack}
-            autoHideDuration={5000}
-            onClose={() => setErrorSnack(false)}
-            message={"Location could not be retrieved."}
-            anchorOrigin={{ vertical: "top", horizontal: "center" }}
-        />
-    );
+    return <></>;
 }
 
 export default LocationAssist;

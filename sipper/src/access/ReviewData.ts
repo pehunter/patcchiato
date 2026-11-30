@@ -1,5 +1,9 @@
 import env from "../util/Injected";
 
+export const milkOptions = ['', 'oat milk', 'milk', 'pistachio milk', 'banana oat milk', 'almond milk', 'soy milk'] as const;
+export const tempOptions = ['hot', 'iced', 'frozen'] as const;
+export type Milky = typeof milkOptions[number];
+export type Temperature = typeof tempOptions[number];
 //JSON payload for review data
 export type ReviewData = {
   id: number;
@@ -7,8 +11,8 @@ export type ReviewData = {
   order: string;
   picture_url: string;
   coffee_type: string;
-  milk: string;
-  temp: string;
+  milk: Milky;
+  temp: Temperature;
   rating: number;
   description: string;
   date: Date;
@@ -34,4 +38,26 @@ export async function retrieveReview(id: number): Promise<ReviewData | null> {
               return null;
           }
       }).catch((_) => null)
+}
+
+//Add a new review to server, returning the new object if successful
+export async function addReview(
+    review: ReviewData,
+): Promise<ReviewData | null> {
+    //Construct URL
+    const url = new URL(env.api_url + "/review");
+
+    //Stringify new review body and send it over, or return null if it fails.
+    return fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(review),
+    })
+        .then((response) => response.json())
+        .catch((reason) => {
+            console.log(reason);
+            return null;
+        });
 }
