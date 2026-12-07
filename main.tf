@@ -61,6 +61,11 @@ data "aws_iam_policy_document" "cloudfront-read" {
   }
 }
 
+resource "aws_s3_bucket_policy" "allow-cloudfront" {
+  bucket = aws_s3_bucket.static.bucket
+  policy = data.aws_iam_policy_document.cloudfront-read.json
+}
+
 #Cloudfront
 variable "s3_origin_id" {
   type    = string
