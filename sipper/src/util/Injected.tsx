@@ -1,5 +1,5 @@
 //Values that are inserted when building
 let env = {
-  api_url: "https://kw1z619m-1989.use.devtunnels.ms",
+    api_url: import.meta.env.VITE_API_URL,
 };
 export default env;
