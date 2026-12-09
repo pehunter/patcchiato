@@ -1,0 +1,34 @@
+use std::fmt;
+
+use serde::Deserialize;
+
+use crate::data::{Location, Review};
+
+//Search parameters for location
+#[derive(Deserialize, Debug)]
+pub struct SearchParams {
+    pub latitude: Option<f32>,
+    pub longitude: Option<f32>,
+    pub name: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ConflictError;
+
+impl fmt::Display for ConflictError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "item already exists")
+    }
+}
+
+pub trait ReviewStore {
+    fn add_review(&mut self, review: &Review) -> Result<u32, ConflictError>;
+    fn get_review(&self, id: u32) -> Option<&Review>;
+    fn get_reviews_for(&self, location: &Location) -> Vec<u32>;
+}
+
+pub trait LocationStore {
+    fn search_location(&self, params: SearchParams) -> Vec<&Location>;
+    fn add_location(&mut self, location: &Location) -> Result<u32, ConflictError>;
+    fn get_location(&self, id: u32) -> Option<&Location>;
+}
