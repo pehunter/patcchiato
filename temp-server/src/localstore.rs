@@ -18,7 +18,7 @@ impl LocalReviewStore {
 }
 
 impl ReviewStore for LocalReviewStore {
-    fn add_review(&mut self, review: &Review) -> Result<u32, ConflictError> {
+    async fn add_review(&mut self, review: &Review) -> Result<u32, ConflictError> {
         //Get next ID
         let id = match self.reviews.keys().max() {
             Some(item) => item.clone(),
@@ -35,11 +35,11 @@ impl ReviewStore for LocalReviewStore {
         }
     }
 
-    fn get_review(&self, id: u32) -> Option<&Review> {
+    async fn get_review(&self, id: u32) -> Option<&Review> {
         self.reviews.get(&id)
     }
 
-    fn get_reviews_for(&self, location: &Location) -> Vec<u32> {
+    async fn get_reviews_for(&self, location: &Location) -> Vec<u32> {
         self.reviews
             .iter()
             .filter(|review| review.1.location_id == location.id)

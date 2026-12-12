@@ -22,9 +22,9 @@ impl fmt::Display for ConflictError {
 }
 
 pub trait ReviewStore {
-    fn add_review(&mut self, review: &Review) -> Result<u32, ConflictError>;
-    fn get_review(&self, id: u32) -> Option<&Review>;
-    fn get_reviews_for(&self, location: &Location) -> Vec<u32>;
+    async fn add_review(&mut self, review: &Review) -> Result<u32, ConflictError>;
+    async fn get_review(&self, id: u32) -> Option<&Review>;
+    async fn get_reviews_for(&self, location: &Location) -> Vec<u32>;
 }
 
 pub trait LocationStore {

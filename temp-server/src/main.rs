@@ -1,17 +1,20 @@
 pub mod backend;
+pub mod cloudstore;
 pub mod data;
 pub mod localstore;
 
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderValue, Method, StatusCode, header};
 use axum::routing::post;
 use axum::{Json, Router, routing::get};
 use serde_json::{Value, json};
+use tokio::sync::Mutex;
 use tower_http::cors::CorsLayer;
 
 use crate::backend::{LocationStore, ReviewStore, SearchParams};
+use crate::cloudstore::CloudReviewStore;
 use crate::data::{AppData, Location, Review};
 use crate::localstore::{LocalLocationStore, LocalReviewStore};
 
@@ -20,9 +23,9 @@ type AppState<A, B> = Arc<Mutex<AppData<A, B>>>;
 #[tokio::main]
 async fn main() {
     //Create review and location stores
-    let review_store = LocalReviewStore::new();
+    let review_store = CloudReviewStore::new().await;
     let location_store = LocalLocationStore::new();
-    let app_state: AppState<LocalReviewStore, LocalLocationStore> =
+    let app_state: AppState<CloudReviewStore, LocalLocationStore> =
         Arc::new(Mutex::new(AppData::new(review_store, location_store)));
 
     //Cors
@@ -54,8 +57,8 @@ where
     A: ReviewStore,
     B: LocationStore,
 {
-    let review_store = &state.lock().unwrap().reviews;
-    match review_store.get_review(id) {
+    let review_store = &state.lock().await.reviews;
+    match review_store.get_review(id).await {
         Some(review) => Ok(Json(json!(review))),
         None => Err(StatusCode::NOT_FOUND),
     }
@@ -70,9 +73,9 @@ where
     A: ReviewStore,
     B: LocationStore,
 {
-    let review_store = &mut state.lock().unwrap().reviews;
+    let review_store = &mut state.lock().await.reviews;
 
-    match review_store.add_review(&body) {
+    match review_store.add_review(&body).await {
         Ok(id) => (StatusCode::OK, Json(json!(id))),
         Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!(()))),
     }
@@ -87,7 +90,7 @@ where
     A: ReviewStore,
     B: LocationStore,
 {
-    let location_store = &state.lock().unwrap().locations;
+    let location_store = &state.lock().await.locations;
     match location_store.get_location(id) {
         Some(location) => Ok(Json(json!(location))),
         None => Err(StatusCode::NOT_FOUND),
@@ -103,7 +106,7 @@ where
     A: ReviewStore,
     B: LocationStore,
 {
-    let location_store = &mut state.lock().unwrap().locations;
+    let location_store = &mut state.lock().await.locations;
 
     match location_store.add_location(&body) {
         Ok(id) => (StatusCode::OK, Json(json!(id))),
@@ -120,14 +123,14 @@ where
     A: ReviewStore,
     B: LocationStore,
 {
-    let app_state = &mut state.lock().unwrap();
+    let app_state = &mut state.lock().await;
     let review_store = &app_state.reviews;
     let location_store = &app_state.locations;
 
     //Attempt to location and reviews under it
     Json(json!(
         if let Some(location) = location_store.get_location(id) {
-            review_store.get_reviews_for(location)
+            review_store.get_reviews_for(location).await
         } else {
             Vec::<u32>::new()
         }
@@ -143,6 +146,6 @@ where
     A: ReviewStore,
     B: LocationStore,
 {
-    let location_store = &mut state.lock().unwrap().locations;
+    let location_store = &mut state.lock().await.locations;
     Json(json!(&location_store.search_location(params)))
 }
