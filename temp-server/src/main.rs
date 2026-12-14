@@ -50,7 +50,7 @@ async fn main() {
 
 //Retrieve a review from review store with specified ID
 async fn get_review<A, B>(
-    Path(id): Path<u32>,
+    Path(id): Path<String>,
     State(state): State<AppState<A, B>>,
 ) -> Result<Json<Value>, StatusCode>
 where
@@ -132,7 +132,7 @@ where
         if let Some(location) = location_store.get_location(id) {
             review_store.get_reviews_for(location).await
         } else {
-            Vec::<u32>::new()
+            Vec::<String>::new()
         }
     ))
 }

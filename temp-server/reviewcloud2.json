@@ -1,0 +1,14 @@
+{
+    "id": { "N": "1" },
+    "location_id": { "N": "2" },
+    "order": { "S": "mocha cookie crumble" },
+    "picture_url": {
+        "S": "https://m.media-amazon.com/images/M/MV5BNDJmNmI1YjUtZGNlNS00ZWFiLWE0ZTEtN2FlZjI1MmIwNzYxXkEyXkFqcGc@._V1_.jpg"
+    },
+    "coffee_type": { "S": "latte" },
+    "milk": { "S": "oatmilk" },
+    "temp": { "S": "iced" },
+    "rating": { "N": "13" },
+    "description": { "S": "touch it" },
+    "date": { "S": "2026-11-24T03:33:00Z" }
+}

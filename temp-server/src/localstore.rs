@@ -6,44 +6,42 @@ use crate::{
 };
 
 pub struct LocalReviewStore {
-    reviews: HashMap<u32, Review>,
+    reviews: HashMap<String, Review>,
 }
 
 impl LocalReviewStore {
     pub fn new() -> Self {
         Self {
-            reviews: HashMap::<u32, Review>::new(),
+            reviews: HashMap::<String, Review>::new(),
         }
     }
 }
 
 impl ReviewStore for LocalReviewStore {
-    async fn add_review(&mut self, review: &Review) -> Result<u32, ConflictError> {
+    async fn add_review(&mut self, review: &Review) -> Result<String, ConflictError> {
         //Get next ID
-        let id = match self.reviews.keys().max() {
-            Some(item) => item.clone(),
-            None => 0,
-        } + 1;
+        let id = self.reviews.keys().count() + 1;
+        let id = id.to_string();
 
         //Create a copy of the review
         let mut review = review.clone();
-        review.id = id;
+        review.id = id.clone();
 
-        match self.reviews.insert(review.id, review) {
+        match self.reviews.insert(id.clone(), review) {
             Some(_) => Err(ConflictError),
             None => Ok(id),
         }
     }
 
-    async fn get_review(&self, id: u32) -> Option<&Review> {
-        self.reviews.get(&id)
+    async fn get_review(&self, id: String) -> Option<Review> {
+        self.reviews.get(&id).cloned()
     }
 
-    async fn get_reviews_for(&self, location: &Location) -> Vec<u32> {
+    async fn get_reviews_for(&self, location: &Location) -> Vec<String> {
         self.reviews
             .iter()
-            .filter(|review| review.1.location_id == location.id)
-            .map(|review| *review.0)
+            .filter(|review| review.1.location_id == location.id.to_string())
+            .map(|review| review.0.clone())
             .collect()
     }
 }

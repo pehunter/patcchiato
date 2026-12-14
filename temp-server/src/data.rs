@@ -1,15 +1,47 @@
-use std::str::FromStr;
+use std::{collections::HashMap, str::FromStr};
 
+use aws_sdk_dynamodb::{
+    error::BuildError,
+    types::{AttributeValue, PutRequest, builders::PutRequestBuilder},
+};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
 use crate::backend::{LocationStore, ReviewStore};
 
+//AWS attribute value conversion
+//Exists -> Attr. Type -> Literal Value
+fn av_as_utype<T: FromStr>(val: Option<&AttributeValue>, fb: T) -> T {
+    let Some(v) = val else {
+        return fb;
+    };
+
+    let Ok(v) = v.as_n() else {
+        return fb;
+    };
+
+    if let Ok(v) = v.parse::<T>() {
+        return v;
+    }
+    return fb;
+}
+
+fn av_as_string(val: Option<&AttributeValue>, fb: &str) -> String {
+    let Some(v) = val else {
+        return fb.to_owned();
+    };
+
+    if let Ok(v) = v.as_s() {
+        return v.to_owned();
+    };
+    return fb.to_owned();
+}
+
 // Struct containing all information for a review
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Review {
-    pub id: u32,
-    pub location_id: u32,
+    pub id: String,
+    pub location_id: String,
     pub order: String,
     pub picture_url: String,
     pub coffee_type: String,
@@ -20,31 +52,57 @@ pub struct Review {
     pub date: DateTime<Utc>,
 }
 
-//Create a dummy review
-impl Review {
-    pub fn new(id: u32, location_id: u32) -> Self {
+//Convert AWS dynamodb response into Review
+impl From<&HashMap<String, AttributeValue>> for Review {
+    fn from(value: &HashMap<String, AttributeValue>) -> Self {
         Self {
-            id,
-            location_id,
-            order: "Pumpkin Spice Latte".to_owned(),
-            picture_url:
-                "https://images.genius.com/828b00b450679dc76d00b68b0930299b.1000x1000x1.png"
-                    .to_owned(),
-            coffee_type: "Latte".to_owned(),
-            temp: "Hot".to_owned(),
-            milk: "Oat".to_owned(),
-            rating: rand::random::<u32>() % 100,
-            description: String::from_str(
-                "Somewhere in the world
-There is a father and a mother
-And the father is a son who has a mother
-The mother has a daughter
-Who gets married to the brother of a mother
-And they're all just tryna multiply with one another",
-            )
-            .unwrap(),
-            date: Utc::now(),
+            location_id: av_as_string(value.get("location_id"), ""),
+            id: av_as_string(value.get("id"), ""),
+            order: av_as_string(value.get("order"), ""),
+            picture_url: av_as_string(value.get("picture_url"), ""),
+            coffee_type: av_as_string(value.get("coffee_type"), ""),
+            temp: av_as_string(value.get("temp"), ""),
+            milk: av_as_string(value.get("milk"), ""),
+            rating: av_as_utype::<u32>(value.get("rating"), 0),
+            description: av_as_string(value.get("description"), ""),
+            date: av_as_string(value.get("date"), &Utc::now().to_rfc3339())
+                .parse::<DateTime<Utc>>()
+                .unwrap(),
         }
+    }
+}
+
+//Convert struct into a PutItem request
+impl TryFrom<&Review> for HashMap<String, AttributeValue> {
+    type Error = BuildError;
+
+    fn try_from(value: &Review) -> Result<Self, Self::Error> {
+        Ok(HashMap::from([
+            ("id".to_owned(), AttributeValue::S(value.id.clone())),
+            (
+                "location_id".to_owned(),
+                AttributeValue::S(value.location_id.clone()),
+            ),
+            (
+                "rating".to_owned(),
+                AttributeValue::N(value.rating.to_string()),
+            ),
+            ("order".to_owned(), AttributeValue::S(value.order.clone())),
+            (
+                "picture_url".to_owned(),
+                AttributeValue::S(value.picture_url.clone()),
+            ),
+            ("temp".to_owned(), AttributeValue::S(value.temp.clone())),
+            ("milk".to_owned(), AttributeValue::S(value.milk.clone())),
+            (
+                "description".to_owned(),
+                AttributeValue::S(value.description.clone()),
+            ),
+            (
+                "date".to_owned(),
+                AttributeValue::S(value.date.to_rfc3339()),
+            ),
+        ]))
     }
 }
 

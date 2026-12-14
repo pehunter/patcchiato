@@ -24,7 +24,7 @@ resource "aws_dynamodb_table" "review-table" {
 
   attribute {
     name = "id"
-    type = "N"
+    type = "S"
   }
 
   tags = {

@@ -1,14 +1,17 @@
 use std::collections::HashMap;
 
-use aws_sdk_dynamodb::Client;
+use aws_sdk_dynamodb::{
+    Client,
+    types::AttributeValue::{self, S},
+};
+use uuid::Uuid;
 
 use crate::{
-    backend::{ConflictError, LocationStore, ReviewStore},
+    backend::{ConflictError, ReviewStore},
     data::{Location, Review},
 };
 
 pub struct CloudReviewStore {
-    reviews: HashMap<u32, Review>,
     dynamodb: Client,
 }
 
@@ -16,56 +19,69 @@ impl CloudReviewStore {
     pub async fn new() -> Self {
         let shared_config = aws_config::load_from_env().await;
         Self {
-            reviews: HashMap::<u32, Review>::new(),
             dynamodb: Client::new(&shared_config),
         }
     }
 }
 
 impl ReviewStore for CloudReviewStore {
-    async fn add_review(&mut self, review: &Review) -> Result<u32, ConflictError> {
-        //Get next ID
-        let id = match self.reviews.keys().max() {
-            Some(item) => item.clone(),
-            None => 0,
-        } + 1;
+    async fn add_review(&mut self, review: &Review) -> Result<String, ConflictError> {
+        for _ in 0..10 {
+            //Get next ID
+            let id = Uuid::new_v4().to_string();
 
-        //Create a copy of the review
-        let mut review = review.clone();
-        review.id = id;
+            //Create a copy of the review with a randomly-assigned ID
+            let mut review = review.clone();
+            review.id = id;
 
-        match self.reviews.insert(review.id, review) {
-            Some(_) => Err(ConflictError),
-            None => Ok(id),
+            let req = self
+                .dynamodb
+                .put_item()
+                .table_name("sip-review-table")
+                .set_item(Some(
+                    HashMap::<String, AttributeValue>::try_from(&review).unwrap(),
+                ))
+                .set_condition_expression(Some("attribute_not_exists(id)".to_owned()))
+                .send()
+                .await;
+
+            if req.is_ok() {
+                return Ok(review.id.clone());
+            };
         }
+        Err(ConflictError)
     }
 
-    async fn get_review(&self, id: u32) -> Option<&Review> {
+    async fn get_review(&self, id: String) -> Option<Review> {
         let req = self
             .dynamodb
             .scan()
-            .table_name("static-site-db")
+            .table_name("sip-review-table")
+            .filter_expression("id = :id")
+            .expression_attribute_values(":id", S(id.clone()))
             .send()
             .await;
+
         match req {
-            Ok(data) => {
-                dbg!(data.items());
-                ()
-            }
-            Err(e) => {
-                dbg!(e);
-                ()
-            }
-        };
-        self.reviews.get(&id)
+            Ok(data) => data.items().first().map(|x| x.into()),
+            Err(e) => None,
+        }
     }
 
-    async fn get_reviews_for(&self, location: &Location) -> Vec<u32> {
-        self.reviews
-            .iter()
-            .filter(|review| review.1.location_id == location.id)
-            .map(|review| *review.0)
-            .collect()
+    async fn get_reviews_for(&self, location: &Location) -> Vec<String> {
+        let req = self
+            .dynamodb
+            .scan()
+            .table_name("sip-review-table")
+            .filter_expression("location_id = :location_id")
+            .expression_attribute_values(":location_id", S(location.id.to_string()))
+            .send()
+            .await;
+
+        match req {
+            Ok(data) => data.items().iter().map(|x| Review::from(x).id).collect(),
+            Err(e) => vec![],
+        }
     }
 }
 
