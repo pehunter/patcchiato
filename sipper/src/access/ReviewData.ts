@@ -6,8 +6,8 @@ export type Milky = typeof milkOptions[number];
 export type Temperature = typeof tempOptions[number];
 //JSON payload for review data
 export type ReviewData = {
-  id: number;
-  location_id: number;
+  id: string;
+  location_id: string;
   order: string;
   picture_url: string;
   coffee_type: string;

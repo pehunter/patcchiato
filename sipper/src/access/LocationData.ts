@@ -3,7 +3,7 @@ import { retrieveReview, type ReviewData } from "./ReviewData";
 import env from "../util/Injected";
 //Location data JSON payload
 export type LocationData = {
-    id: number;
+    id: string;
     name: string;
     lat: number;
     long: number;

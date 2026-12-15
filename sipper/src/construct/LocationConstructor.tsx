@@ -57,7 +57,7 @@ function LocationConstructor({
             setShowErrors(true);
         } else {
             const newLocation: LocationData = {
-                id: 0, //inconsequential
+                id: "", //inconsequential
                 name,
                 address,
                 lat: latlong.lat,

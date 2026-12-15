@@ -127,7 +127,7 @@ function ReviewConstructor({
             console.log("Adding new review");
 
             const newReview: ReviewData = {
-                id: 0,
+                id: "",
                 location_id: location.id,
                 order: flavor,
                 picture_url:
