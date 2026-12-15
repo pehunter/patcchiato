@@ -29,7 +29,7 @@ resource "aws_dynamodb_table" "location-table" {
 
   attribute {
     name = "id"
-    type = "N"
+    type = "S"
   }
 
   tags = {

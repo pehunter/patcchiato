@@ -5,6 +5,7 @@ pub mod localstore;
 
 use std::sync::Arc;
 
+use aws_sdk_dynamodb::Client;
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderValue, Method, StatusCode, header};
 use axum::routing::post;
@@ -14,18 +15,24 @@ use tokio::sync::Mutex;
 use tower_http::cors::CorsLayer;
 
 use crate::backend::{LocationStore, ReviewStore, SearchParams};
-use crate::cloudstore::CloudReviewStore;
+use crate::cloudstore::{CloudLocationStore, CloudReviewStore};
 use crate::data::{AppData, Location, Review};
-use crate::localstore::{LocalLocationStore, LocalReviewStore};
 
 type AppState<A, B> = Arc<Mutex<AppData<A, B>>>;
 
 #[tokio::main]
 async fn main() {
+    //Setup DynamoDB
+    let shared_config = aws_config::load_from_env().await;
+    let dynamodb = Client::new(&shared_config);
+
+    //Use reference count so one client can be used by two cloud stores
+    let rc = Arc::new(dynamodb);
+
     //Create review and location stores
-    let review_store = CloudReviewStore::new().await;
-    let location_store = LocalLocationStore::new();
-    let app_state: AppState<CloudReviewStore, LocalLocationStore> =
+    let review_store = CloudReviewStore::new(Arc::clone(&rc));
+    let location_store = CloudLocationStore::new(Arc::clone(&rc));
+    let app_state: AppState<CloudReviewStore, CloudLocationStore> =
         Arc::new(Mutex::new(AppData::new(review_store, location_store)));
 
     //Cors
@@ -83,7 +90,7 @@ where
 
 //Retrieve a location with the given ID from the location store
 async fn get_location<A, B>(
-    Path(id): Path<u32>,
+    Path(id): Path<String>,
     State(state): State<AppState<A, B>>,
 ) -> Result<Json<Value>, StatusCode>
 where
@@ -91,7 +98,7 @@ where
     B: LocationStore,
 {
     let location_store = &state.lock().await.locations;
-    match location_store.get_location(id) {
+    match location_store.get_location(id).await {
         Some(location) => Ok(Json(json!(location))),
         None => Err(StatusCode::NOT_FOUND),
     }
@@ -108,7 +115,7 @@ where
 {
     let location_store = &mut state.lock().await.locations;
 
-    match location_store.add_location(&body) {
+    match location_store.add_location(&body).await {
         Ok(id) => (StatusCode::OK, Json(json!(id))),
         Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!(()))),
     }
@@ -117,7 +124,7 @@ where
 //Get reviews for a location
 async fn get_review_per_location<A, B>(
     State(state): State<AppState<A, B>>,
-    Path(id): Path<u32>,
+    Path(id): Path<String>,
 ) -> Json<Value>
 where
     A: ReviewStore,
@@ -129,8 +136,8 @@ where
 
     //Attempt to location and reviews under it
     Json(json!(
-        if let Some(location) = location_store.get_location(id) {
-            review_store.get_reviews_for(location).await
+        if let Some(location) = location_store.get_location(id).await {
+            review_store.get_reviews_for(&location).await
         } else {
             Vec::<String>::new()
         }
@@ -147,5 +154,5 @@ where
     B: LocationStore,
 {
     let location_store = &mut state.lock().await.locations;
-    Json(json!(&location_store.search_location(params)))
+    Json(json!(&location_store.search_location(params).await))
 }

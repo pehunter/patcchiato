@@ -47,19 +47,19 @@ impl ReviewStore for LocalReviewStore {
 }
 
 pub struct LocalLocationStore {
-    locations: HashMap<u32, Location>,
+    locations: HashMap<String, Location>,
 }
 
 impl LocalLocationStore {
     pub fn new() -> Self {
         Self {
-            locations: HashMap::<u32, Location>::new(),
+            locations: HashMap::<String, Location>::new(),
         }
     }
 }
 
 impl LocationStore for LocalLocationStore {
-    fn search_location(&self, params: crate::backend::SearchParams) -> Vec<&Location> {
+    async fn search_location(&self, params: crate::backend::SearchParams) -> Vec<Location> {
         //Extract lat, long, and keyword
         //IF they are not present, default value will exclude them from the search
         let (lat, long) = (
@@ -82,28 +82,26 @@ impl LocationStore for LocalLocationStore {
                     || (f32::abs(lat - loc.1.lat) < 1. && f32::abs(long - loc.1.long) < 1.)
             })
             .filter(|loc| (keyword.len() < 3) || loc.1.name.to_lowercase().contains(&keyword))
-            .map(|loc| loc.1)
+            .map(|loc| loc.1.clone())
             .collect()
     }
 
-    fn add_location(&mut self, location: &Location) -> Result<u32, ConflictError> {
+    async fn add_location(&mut self, location: &Location) -> Result<String, ConflictError> {
         //Get next ID
-        let id = match self.locations.keys().max() {
-            Some(item) => item.clone(),
-            None => 0,
-        } + 1;
+        let id = self.locations.keys().count() + 1;
+        let id = id.to_string();
 
         //Create a copy of the location
         let mut location = location.clone();
-        location.id = id;
+        location.id = id.clone();
 
-        match self.locations.insert(location.id, location) {
+        match self.locations.insert(id.clone(), location) {
             Some(_) => Err(ConflictError),
             None => Ok(id),
         }
     }
 
-    fn get_location(&self, id: u32) -> Option<&Location> {
-        self.locations.get(&id)
+    async fn get_location(&self, id: String) -> Option<Location> {
+        self.locations.get(&id).cloned()
     }
 }

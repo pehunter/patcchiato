@@ -28,7 +28,7 @@ pub trait ReviewStore {
 }
 
 pub trait LocationStore {
-    fn search_location(&self, params: SearchParams) -> Vec<&Location>;
-    fn add_location(&mut self, location: &Location) -> Result<u32, ConflictError>;
-    fn get_location(&self, id: u32) -> Option<&Location>;
+    async fn search_location(&self, params: SearchParams) -> Vec<Location>;
+    async fn add_location(&mut self, location: &Location) -> Result<String, ConflictError>;
+    async fn get_location(&self, id: String) -> Option<Location>;
 }

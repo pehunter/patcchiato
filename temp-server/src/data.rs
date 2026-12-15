@@ -109,22 +109,41 @@ impl TryFrom<&Review> for HashMap<String, AttributeValue> {
 //Struct containing all information related to location
 #[derive(Serialize, Deserialize, Clone)]
 pub struct Location {
-    pub id: u32,
+    pub id: String,
     pub name: String,
     pub lat: f32,
     pub long: f32,
     pub address: String,
 }
 
-impl Location {
-    pub fn new(id: u32) -> Self {
+//Convert AWS dynamodb response into Location
+impl From<&HashMap<String, AttributeValue>> for Location {
+    fn from(value: &HashMap<String, AttributeValue>) -> Self {
         Self {
-            id,
-            name: "Da Cafe".to_owned(),
-            lat: 89.99,
-            long: 41.32,
-            address: "11 Berkshire St, Roma, CN".to_owned(),
+            id: av_as_string(value.get("id"), ""),
+            name: av_as_string(value.get("name"), ""),
+            lat: av_as_utype::<f32>(value.get("lat"), 0.0),
+            long: av_as_utype::<f32>(value.get("long"), 0.0),
+            address: av_as_string(value.get("address"), ""),
         }
+    }
+}
+
+//Convert struct into a PutItem request
+impl TryFrom<&Location> for HashMap<String, AttributeValue> {
+    type Error = BuildError;
+
+    fn try_from(value: &Location) -> Result<Self, Self::Error> {
+        Ok(HashMap::from([
+            ("id".to_owned(), AttributeValue::S(value.id.clone())),
+            ("name".to_owned(), AttributeValue::S(value.name.clone())),
+            ("lat".to_owned(), AttributeValue::N(value.lat.to_string())),
+            ("long".to_owned(), AttributeValue::N(value.long.to_string())),
+            (
+                "address".to_owned(),
+                AttributeValue::S(value.address.clone()),
+            ),
+        ]))
     }
 }
 
