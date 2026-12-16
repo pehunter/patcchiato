@@ -121,7 +121,7 @@ function ReviewConstructor({
             (value) => value.enabled,
         );
 
-        if (enabledErrors.length > 0 || !location) {
+        if (enabledErrors.length > 0 || !location || !imageFile) {
             setShowErrors(true);
         } else {
             console.log("Adding new review");
@@ -130,8 +130,7 @@ function ReviewConstructor({
                 id: "",
                 location_id: location.id,
                 order: flavor,
-                picture_url:
-                    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6JYH5ZNX5Oe5sheFUaJtEUB5R9gb5C92ITi4Qa3yY0f3Yn28_4omCf5E",
+                picture_url: "",
                 coffee_type: type,
                 milk: milk,
                 temp: temp,
@@ -140,7 +139,7 @@ function ReviewConstructor({
                 date: new Date(),
             };
 
-            const result = await addReview(newReview);
+            const result = await addReview(newReview, imageFile);
 
             if (result) {
                 //Reset

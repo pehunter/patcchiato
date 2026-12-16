@@ -23,6 +23,16 @@ export function isReview(data: unknown): data is ReviewData {
   return typeof data == "object" && data !== null && "id" in data;
 }
 
+//Response from add review action
+type AddReviewOutput = {
+    id: string,
+    presigned_url: string | undefined
+}
+
+function isAddReview(data: unknown): data is AddReviewOutput {
+    return typeof data == "object" && data !== null && "id" in data;
+}
+
 //Retrieve data for review with the given id
 export async function retrieveReview(id: number): Promise<ReviewData | null> {
   const url = new URL(env.api_url + `/review/${id}`);
@@ -43,7 +53,8 @@ export async function retrieveReview(id: number): Promise<ReviewData | null> {
 //Add a new review to server, returning the new object if successful
 export async function addReview(
     review: ReviewData,
-): Promise<ReviewData | null> {
+    image: string
+): Promise<string | null> {
     //Construct URL
     const url = new URL(env.api_url + "/review");
 
@@ -56,6 +67,24 @@ export async function addReview(
         body: JSON.stringify(review),
     })
         .then((response) => response.json())
+        .then((response) => {
+            if(!isAddReview(response)) {
+                return Promise.reject("addReview failed to add the review.");
+            }
+
+            //Issue a PUT request if presigned URL is present
+            if(response.presigned_url) {
+                fetch(response.presigned_url, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/octet-stream"
+                    },
+                    body: image
+                })
+            }
+            
+            return response.id
+        })
         .catch((reason) => {
             console.log(reason);
             return null;
