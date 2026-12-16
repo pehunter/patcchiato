@@ -8,3 +8,88 @@ resource "aws_apigatewayv2_api" "gateway" {
     allow_headers = ["GET", "POST"]
   }
 }
+
+#Lambda
+resource "aws_lambda_function" "lambda-server" {
+  filename      = data.archive_file.lambda-archive.output_path //@pehunter add this
+  function_name = "sip-backend"                                //@pehunter this might change
+  role          = aws_iam_role.lambda-role.arn
+  handler       = "lambda.lambda_handler"
+  code_sha256   = data.archive_file.lambda-archive.output_base64sha256
+
+  runtime = "python3.12"
+}
+
+#Policy: allow lambda to be invoked from API
+data "aws_iam_policy_document" "lambda-api-policy" {
+  statement {
+    sid    = "AllowsAPIGatewayInvoke"
+    effect = "Allow"
+
+    principals {
+      type        = "Service"
+      identifiers = ["apigateway.amazonaws.com"]
+    }
+
+    actions = ["lambda:InvokeFunction"]
+
+    resources = [aws_lambda_function.lambda-server.arn]
+
+    condition {
+      test     = "ArnLike"
+      variable = "AWS:SourceArn"
+      values   = ["${aws_apigatewayv2_api.gateway.execution_arn}/*/*/*"] //@pehunter uhh
+    }
+  }
+}
+
+resource "aws_lambda_resource_policy" "lambda-api-trigger" {
+  resource_arn = aws_lambda_function.lambda-server.arn
+  policy       = data.aws_iam_policy_document.lambda-api-policy.json
+}
+
+
+#Policy: permissions lambda function needs
+data "aws_iam_policy_document" "lambda-exec-policy" {
+  statement {
+    sid    = "LambdaExecPolicy"
+    effect = "Allow"
+
+    actions = [
+      "dynamodb:GetItem",
+      "dynamodb:UpdateItem",
+      "dynamodb:PutItem",
+      "s3:PutObject",
+    ]
+
+    resources = [aws_dynamodb_table.location-table.arn, aws_dynamodb_table.review-table.arn, aws_s3_bucket.static.arn]
+  }
+}
+
+#Allow lambdas to assume this role
+data "aws_iam_policy_document" "lambda-role-target" {
+  statement {
+    effect = "Allow"
+
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+
+    actions = ["sts:AssumeRole"]
+  }
+}
+
+#Role that can be assumed by lambda
+resource "aws_iam_role" "lambda-role" {
+  name               = "lambda-exec-role"
+  assume_role_policy = data.aws_iam_policy_document.lambda-role-target.json
+}
+
+#Attach necessary lambda permissions to the lambda role
+resource "aws_iam_role_policy" "lambda-exec-role-perms" {
+  name = "lambda-exec-perms"
+  role = aws_iam_role.lambda-role.id
+
+  policy = data.aws_iam_policy_document.lambda-exec-policy.json
+}
