@@ -3,6 +3,7 @@ pub mod cloudstore;
 pub mod data;
 pub mod localstore;
 
+use std::env::set_var;
 use std::sync::Arc;
 
 use aws_sdk_dynamodb::Client;
@@ -11,6 +12,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::{HeaderValue, Method, StatusCode, header};
 use axum::routing::post;
 use axum::{Json, Router, routing::get};
+use lambda_http::run;
 use serde_json::{Value, json};
 use tokio::sync::Mutex;
 use tower_http::cors::CorsLayer;
@@ -54,8 +56,20 @@ async fn main() {
         .with_state(app_state)
         .layer(cors);
 
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:1989").await.unwrap();
-    axum::serve(listener, router).await.unwrap();
+    if cfg!(feature = "lambda") {
+        println!("Running server using lambda..");
+
+        //I guess this is ok since it's not multi threaded yet
+        unsafe {
+            set_var("AWS_LAMBDA_HTTP_IGNORE_STAGE_IN_PATH", "true");
+        }
+
+        run(router).await.unwrap();
+    } else {
+        println!("Running server using axum serve..");
+        let listener = tokio::net::TcpListener::bind("0.0.0.0:1989").await.unwrap();
+        axum::serve(listener, router).await.unwrap();
+    }
 }
 
 //Retrieve a review from review store with specified ID
