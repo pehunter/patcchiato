@@ -9,15 +9,29 @@ resource "aws_apigatewayv2_api" "gateway" {
   }
 }
 
-#Lambda
-resource "aws_lambda_function" "lambda-server" {
-  filename      = data.archive_file.lambda-archive.output_path //@pehunter add this
-  function_name = "sip-backend"                                //@pehunter this might change
-  role          = aws_iam_role.lambda-role.arn
-  handler       = "lambda.lambda_handler"
-  code_sha256   = data.archive_file.lambda-archive.output_base64sha256
+resource "aws_apigatewayv2_stage" "api-default-stage" {
+  api_id      = aws_apigatewayv2_api.gateway.id
+  name        = "$default"
+  auto_deploy = true
 
-  runtime = "python3.12"
+  depends_on = [aws_apigatewayv2_route.add-location, aws_apigatewayv2_route.add-review, aws_apigatewayv2_route.get-location, aws_apigatewayv2_route.get-review, aws_apigatewayv2_route.get-reviews-location, aws_apigatewayv2_route.search-location]
+}
+
+#Lambda
+
+data "archive_file" "lambda-archive" {
+  type        = "zip"
+  source_file = "lambda/lambda-runtime/bootstrap"
+  output_path = "lambda/lambda-runtime/bootstrap.zip"
+}
+
+resource "aws_lambda_function" "lambda-server" {
+  filename      = data.archive_file.lambda-archive.output_path
+  function_name = "sip-lambda-runtime"
+  role          = aws_iam_role.lambda-role.arn
+  handler       = "bootstrap"
+  code_sha256   = data.archive_file.lambda-archive.output_base64sha256
+  runtime       = "provided.al2023"
 }
 
 #Policy: allow lambda to be invoked from API
@@ -92,4 +106,10 @@ resource "aws_iam_role_policy" "lambda-exec-role-perms" {
   role = aws_iam_role.lambda-role.id
 
   policy = data.aws_iam_policy_document.lambda-exec-policy.json
+}
+
+#Attach AWSLambdaBasicExecutionRole for logging
+resource "aws_iam_role_policy_attachment" "lambda-logging" {
+  role       = aws_iam_role.lambda-role.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
