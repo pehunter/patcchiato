@@ -1,35 +1,64 @@
-use std::{collections::HashMap, rc::Rc, sync::Arc};
+use std::{collections::HashMap, sync::Arc, time::Duration};
 
 use aws_sdk_dynamodb::{
     Client,
     types::AttributeValue::{self, N, S},
 };
+use aws_sdk_s3::{Client as S3Client, presigning::PresigningConfig};
 use uuid::Uuid;
 
 use crate::{
-    backend::{ConflictError, LocationStore, ReviewStore},
+    backend::{AddReviewOutput, ConflictError, LocationStore, ReviewStore},
     data::{Location, Review},
 };
 
 pub struct CloudReviewStore {
     dynamodb: Arc<Client>,
+    s3: Arc<S3Client>,
 }
 
 impl CloudReviewStore {
-    pub fn new(dynamodb: Arc<Client>) -> Self {
-        Self { dynamodb }
+    pub fn new(dynamodb: Arc<Client>, s3: Arc<S3Client>) -> Self {
+        Self { dynamodb, s3 }
+    }
+
+    //Get a presigned URL for an image
+    pub async fn get_presigned_url(&self, key: &str) -> Option<String> {
+        let presigned_config = PresigningConfig::expires_in(Duration::from_mins(5));
+
+        let Ok(presigned_config) = presigned_config else {
+            return None;
+        };
+
+        let url_req = self
+            .s3
+            .put_object()
+            .bucket("sip-bucket-19230123")
+            .key(key)
+            .presigned(presigned_config)
+            .await;
+
+        match url_req {
+            Ok(res) => Some(res.uri().to_owned()),
+            Err(e) => {
+                dbg!(e);
+                None
+            }
+        }
     }
 }
 
 impl ReviewStore for CloudReviewStore {
-    async fn add_review(&mut self, review: &Review) -> Result<String, ConflictError> {
+    async fn add_review(&mut self, review: &Review) -> Result<AddReviewOutput, ConflictError> {
         for _ in 0..10 {
-            //Get next ID
+            //Get next ID and picture key
             let id = Uuid::new_v4().to_string();
+            let key = format!("images/{}", &id);
 
             //Create a copy of the review with a randomly-assigned ID
             let mut review = review.clone();
             review.id = id;
+            review.picture_url = key;
 
             let req = self
                 .dynamodb
@@ -43,7 +72,13 @@ impl ReviewStore for CloudReviewStore {
                 .await;
 
             if req.is_ok() {
-                return Ok(review.id.clone());
+                //Try to s3
+                let presigned_url = self.get_presigned_url(&review.picture_url).await;
+
+                return Ok(AddReviewOutput {
+                    id: review.id.clone(),
+                    presigned_url,
+                });
             };
         }
         Err(ConflictError)
@@ -61,7 +96,7 @@ impl ReviewStore for CloudReviewStore {
 
         match req {
             Ok(data) => data.items().first().map(|x| x.into()),
-            Err(e) => None,
+            Err(_) => None,
         }
     }
 
@@ -77,7 +112,7 @@ impl ReviewStore for CloudReviewStore {
 
         match req {
             Ok(data) => data.items().iter().map(|x| Review::from(x).id).collect(),
-            Err(_e) => vec![],
+            Err(_) => vec![],
         }
     }
 }
@@ -132,7 +167,7 @@ impl LocationStore for CloudLocationStore {
 
         match req {
             Ok(data) => data.items().first().map(|x| x.into()),
-            Err(e) => None,
+            Err(_) => None,
         }
     }
 

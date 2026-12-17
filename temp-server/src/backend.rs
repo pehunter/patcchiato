@@ -1,6 +1,6 @@
 use std::fmt;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::data::{Location, Review};
 
@@ -10,6 +10,13 @@ pub struct SearchParams {
     pub latitude: Option<f32>,
     pub longitude: Option<f32>,
     pub name: Option<String>,
+}
+
+//Result of review addition; includes the ID of the review + a presigning URL
+#[derive(Deserialize, Serialize, Debug, Clone)]
+pub struct AddReviewOutput {
+    pub id: String,
+    pub presigned_url: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -22,7 +29,7 @@ impl fmt::Display for ConflictError {
 }
 
 pub trait ReviewStore {
-    async fn add_review(&mut self, review: &Review) -> Result<String, ConflictError>;
+    async fn add_review(&mut self, review: &Review) -> Result<AddReviewOutput, ConflictError>;
     async fn get_review(&self, id: String) -> Option<Review>;
     async fn get_reviews_for(&self, location: &Location) -> Vec<String>;
 }

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::{
-    backend::{ConflictError, LocationStore, ReviewStore},
+    backend::{AddReviewOutput, ConflictError, LocationStore, ReviewStore},
     data::{Location, Review},
 };
 
@@ -18,7 +18,7 @@ impl LocalReviewStore {
 }
 
 impl ReviewStore for LocalReviewStore {
-    async fn add_review(&mut self, review: &Review) -> Result<String, ConflictError> {
+    async fn add_review(&mut self, review: &Review) -> Result<AddReviewOutput, ConflictError> {
         //Get next ID
         let id = self.reviews.keys().count() + 1;
         let id = id.to_string();
@@ -29,7 +29,10 @@ impl ReviewStore for LocalReviewStore {
 
         match self.reviews.insert(id.clone(), review) {
             Some(_) => Err(ConflictError),
-            None => Ok(id),
+            None => Ok(AddReviewOutput {
+                id,
+                presigned_url: None,
+            }),
         }
     }
 

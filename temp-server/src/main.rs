@@ -6,6 +6,7 @@ pub mod localstore;
 use std::sync::Arc;
 
 use aws_sdk_dynamodb::Client;
+use aws_sdk_s3::Client as S3Client;
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderValue, Method, StatusCode, header};
 use axum::routing::post;
@@ -25,13 +26,15 @@ async fn main() {
     //Setup DynamoDB
     let shared_config = aws_config::load_from_env().await;
     let dynamodb = Client::new(&shared_config);
+    let s3 = S3Client::new(&shared_config);
 
     //Use reference count so one client can be used by two cloud stores
-    let rc = Arc::new(dynamodb);
+    let dy_rc = Arc::new(dynamodb);
+    let s3_rc = Arc::new(s3);
 
     //Create review and location stores
-    let review_store = CloudReviewStore::new(Arc::clone(&rc));
-    let location_store = CloudLocationStore::new(Arc::clone(&rc));
+    let review_store = CloudReviewStore::new(Arc::clone(&dy_rc), Arc::clone(&s3_rc));
+    let location_store = CloudLocationStore::new(Arc::clone(&dy_rc));
     let app_state: AppState<CloudReviewStore, CloudLocationStore> =
         Arc::new(Mutex::new(AppData::new(review_store, location_store)));
 
@@ -83,7 +86,7 @@ where
     let review_store = &mut state.lock().await.reviews;
 
     match review_store.add_review(&body).await {
-        Ok(id) => (StatusCode::OK, Json(json!(id))),
+        Ok(out) => (StatusCode::OK, Json(json!(out))),
         Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!(()))),
     }
 }
