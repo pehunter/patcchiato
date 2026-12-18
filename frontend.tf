@@ -24,12 +24,12 @@ locals {
 }
 
 resource "aws_s3_object" "files" {
-  for_each = fileset("static/", "**/*")
+  for_each = fileset("artifacts/static/", "**/*")
 
   bucket = aws_s3_bucket.static.bucket
   key    = each.value
-  source = "static/${each.value}"
-  etag   = filemd5("static/${each.value}")
+  source = "artifacts/static/${each.value}"
+  etag   = filemd5("artifacts/static/${each.value}")
 
   content_type = lookup(local.mime_types, element(split(".", each.value), length(split(".", each.value)) - 1), "text/html")
   depends_on   = [aws_s3_bucket.static]

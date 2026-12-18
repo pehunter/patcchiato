@@ -33,8 +33,8 @@ resource "aws_apigatewayv2_integration" "lambda-integration" {
 
 data "archive_file" "lambda-archive" {
   type        = "zip"
-  source_file = "lambda/lambda-runtime/bootstrap"
-  output_path = "lambda/lambda-runtime/bootstrap.zip"
+  source_file = "artifacts/lambda/lambda-runtime/bootstrap"
+  output_path = "artifacts/lambda/lambda-runtime/bootstrap.zip"
 }
 
 resource "aws_lambda_function" "lambda-server" {

@@ -6,6 +6,6 @@ import { defineConfig } from "vite";
 export default defineConfig({
     plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
     build: {
-        outDir: "../static",
+        outDir: "../artifacts/static",
     },
 });

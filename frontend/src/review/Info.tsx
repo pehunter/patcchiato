@@ -1,5 +1,5 @@
 import { Box, Typography } from "@mui/material";
-import Review from "../review/Review";
+import Review from "./Review";
 import { useContext, useState } from "react";
 import { DataContext } from "../util/DataProvider";
 
