@@ -73,6 +73,7 @@ data "aws_iam_policy_document" "lambda-exec-policy" {
       "dynamodb:GetItem",
       "dynamodb:UpdateItem",
       "dynamodb:PutItem",
+      "dynamodb:Scan",
       "s3:PutObject",
     ]
 

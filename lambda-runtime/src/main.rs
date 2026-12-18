@@ -12,7 +12,7 @@ use axum::extract::{Path, Query, State};
 use axum::http::{HeaderValue, Method, StatusCode, header};
 use axum::routing::post;
 use axum::{Json, Router, routing::get};
-use lambda_http::run;
+use lambda_http::{run, tracing};
 use serde_json::{Value, json};
 use tokio::sync::Mutex;
 use tower_http::cors::CorsLayer;
@@ -63,6 +63,8 @@ async fn main() {
         unsafe {
             set_var("AWS_LAMBDA_HTTP_IGNORE_STAGE_IN_PATH", "true");
         }
+
+        tracing::init_default_subscriber();
 
         run(router).await.unwrap();
     } else {

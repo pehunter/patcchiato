@@ -38,7 +38,7 @@ fn av_as_string(val: Option<&AttributeValue>, fb: &str) -> String {
 }
 
 // Struct containing all information for a review
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Review {
     pub id: String,
     pub location_id: String,

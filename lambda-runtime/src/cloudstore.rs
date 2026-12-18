@@ -71,14 +71,19 @@ impl ReviewStore for CloudReviewStore {
                 .send()
                 .await;
 
-            if req.is_ok() {
-                //Try to s3
-                let presigned_url = self.get_presigned_url(&review.picture_url).await;
+            match req {
+                Ok(_) => {
+                    //Try to s3
+                    let presigned_url = self.get_presigned_url(&review.picture_url).await;
 
-                return Ok(AddReviewOutput {
-                    id: review.id.clone(),
-                    presigned_url,
-                });
+                    return Ok(AddReviewOutput {
+                        id: review.id.clone(),
+                        presigned_url,
+                    });
+                }
+                Err(e) => {
+                    dbg!(e);
+                }
             };
         }
         Err(ConflictError)
@@ -96,7 +101,10 @@ impl ReviewStore for CloudReviewStore {
 
         match req {
             Ok(data) => data.items().first().map(|x| x.into()),
-            Err(_) => None,
+            Err(e) => {
+                dbg!(e);
+                None
+            }
         }
     }
 
@@ -112,7 +120,10 @@ impl ReviewStore for CloudReviewStore {
 
         match req {
             Ok(data) => data.items().iter().map(|x| Review::from(x).id).collect(),
-            Err(_) => vec![],
+            Err(e) => {
+                dbg!(e);
+                vec![]
+            }
         }
     }
 }
@@ -148,8 +159,9 @@ impl LocationStore for CloudLocationStore {
                 .send()
                 .await;
 
-            if req.is_ok() {
-                return Ok(location.id.clone());
+            match req {
+                Ok(_) => return Ok(location.id.clone()),
+                Err(e) => dbg!(e),
             };
         }
         Err(ConflictError)
@@ -167,7 +179,10 @@ impl LocationStore for CloudLocationStore {
 
         match req {
             Ok(data) => data.items().first().map(|x| x.into()),
-            Err(_) => None,
+            Err(e) => {
+                dbg!(e);
+                None
+            }
         }
     }
 
@@ -221,10 +236,12 @@ impl LocationStore for CloudLocationStore {
             .await;
 
         //Return as Location vector
-        if let Ok(results) = results {
-            results.items().iter().map(|v| v.into()).collect()
-        } else {
-            vec![]
+        match results {
+            Ok(results) => results.items().iter().map(|v| v.into()).collect(),
+            Err(e) => {
+                dbg!(e);
+                vec![]
+            }
         }
     }
 }
