@@ -6,14 +6,14 @@ import { DataContext } from "../util/DataProvider";
 //Contains reviews for a specific cafe
 function Info() {
     //Currently expanded card
-    const [activeCard, setActiveCard] = useState<number>(-1);
+    const [activeCard, setActiveCard] = useState<string>("");
     //Last loaded reviews
     const { reviews, activeLocation } = useContext(DataContext);
 
     //Handles opening/closing a card
-    const newCardSelected = (id: number) => {
+    const newCardSelected = (id: string) => {
         if (id === activeCard) {
-            setActiveCard(-1);
+            setActiveCard("");
         } else {
             setActiveCard(id);
         }
@@ -28,7 +28,7 @@ function Info() {
                 {reviews &&
                     reviews.map((review) => (
                         <Review
-                            {...review}
+                            review={review}
                             onSelect={newCardSelected}
                             selected={activeCard == review.id}
                         />

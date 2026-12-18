@@ -11,48 +11,37 @@ import {
 import type { ReviewData } from "../access/ReviewData";
 import { kanayaText } from "../util/Misc";
 
-export type ReviewProps = ReviewData & {
+export type ReviewProps = {
+    review: ReviewData;
     selected: boolean;
-    onSelect: (id: number) => void;
+    onSelect: (id: string) => void;
 };
 
-function Review({
-    id,
-    order,
-    picture_url,
-    coffee_type,
-    milk,
-    temp,
-    rating,
-    description,
-    date,
-    selected,
-    onSelect,
-}: ReviewProps) {
+function Review({ review, selected, onSelect }: ReviewProps) {
     return (
         <Card>
             <CardActionArea
                 sx={{ padding: "1em" }}
-                onClick={(_) => onSelect(id)}
+                onClick={(_) => onSelect(review.id)}
             >
                 <Stack direction={"row"} sx={{ alignItems: "center" }}>
                     <CardMedia
                         component="img"
-                        image={picture_url}
+                        image={review.picture_url}
                         sx={{ width: 65, height: 65 }}
                     />
                     <CardContent>
                         <Typography variant="h5">
-                            {kanayaText(`${order} ${coffee_type}`)}
+                            {kanayaText(review.order)}
                         </Typography>
                         <Typography variant="caption">
-                            {kanayaText(`${temp} with ${milk}`)}
+                            {kanayaText(`${review.temp} with ${review.milk}`)}
                         </Typography>
                         <br />
                         <Rating
                             name="read-only"
                             readOnly={true}
-                            value={rating / 20}
+                            value={review.rating / 20}
                         />
                     </CardContent>
                 </Stack>
@@ -60,12 +49,14 @@ function Review({
                     <CardContent
                         sx={{ display: "flex", flexDirection: "column" }}
                     >
-                        <Typography variant="body2">{description}</Typography>
+                        <Typography variant="body2">
+                            {review.description}
+                        </Typography>
                         <Typography
                             variant="caption"
                             sx={{ alignSelf: "flex-end" }}
                         >
-                            {date.toDateString()}
+                            {review.date.toDateString()}
                         </Typography>
                     </CardContent>
                 </Collapse>

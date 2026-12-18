@@ -40,8 +40,8 @@ export async function retrieveLocationData(
 
 //Retrieve all review IDs associated with this location
 async function retrieveReviewIDsForLocation(
-    location_id: number,
-): Promise<number[]> {
+    location_id: string,
+): Promise<string[]> {
     const url = new URL(env.api_url + `/location/${location_id}/reviews`);
     return await fetch(url)
         .then((value) => value.json())
@@ -56,7 +56,7 @@ async function retrieveReviewIDsForLocation(
 
 //Retrieve all review data for reviews associated with this location
 export async function retrieveReviewsForLocation(
-    location_id: number,
+    location_id: string,
 ): Promise<ReviewData[]> {
     let ids = await retrieveReviewIDsForLocation(location_id);
     let reviews = ids

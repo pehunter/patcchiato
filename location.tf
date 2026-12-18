@@ -2,21 +2,25 @@
 resource "aws_apigatewayv2_route" "get-location" {
   api_id    = aws_apigatewayv2_api.gateway.id
   route_key = "GET /location/{id}"
+  target    = "integrations/${aws_apigatewayv2_integration.lambda-integration.id}"
 }
 
 resource "aws_apigatewayv2_route" "get-reviews-location" {
   api_id    = aws_apigatewayv2_api.gateway.id
   route_key = "GET /location/{id}/reviews"
+  target    = "integrations/${aws_apigatewayv2_integration.lambda-integration.id}"
 }
 
 resource "aws_apigatewayv2_route" "search-location" {
   api_id    = aws_apigatewayv2_api.gateway.id
   route_key = "GET /location"
+  target    = "integrations/${aws_apigatewayv2_integration.lambda-integration.id}"
 }
 
 resource "aws_apigatewayv2_route" "add-location" {
   api_id    = aws_apigatewayv2_api.gateway.id
   route_key = "POST /location"
+  target    = "integrations/${aws_apigatewayv2_integration.lambda-integration.id}"
 }
 
 #DynamoDB

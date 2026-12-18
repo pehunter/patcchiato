@@ -5,7 +5,6 @@
     "picture_url": {
         "S": "https://m.media-amazon.com/images/M/MV5BNDJmNmI1YjUtZGNlNS00ZWFiLWE0ZTEtN2FlZjI1MmIwNzYxXkEyXkFqcGc@._V1_.jpg"
     },
-    "coffee_type": { "S": "latte" },
     "milk": { "S": "oatmilk" },
     "temp": { "S": "iced" },
     "rating": { "N": "13" },

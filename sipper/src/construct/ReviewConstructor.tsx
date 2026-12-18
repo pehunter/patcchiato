@@ -40,8 +40,7 @@ function ReviewConstructor({
     setSubmitStatus,
     onSubmit: onSuccess,
 }: ConstructorProps) {
-    const [flavor, setFlavor] = useState<string>("");
-    const [type, setType] = useState<string>("");
+    const [order, setOrder] = useState<string>("");
     const [milk, setMilk] = useState<Milky>("");
     const [temp, setTemp] = useState<Temperature>("hot");
 
@@ -50,7 +49,8 @@ function ReviewConstructor({
     const [location, setLocation] = useState<LocationData | null>(null);
 
     const [rating, setRating] = useState<number>(0);
-    const [imageFile, setImageFile] = useState<string | null>(null);
+    const [imageFile, setImageFile] = useState<File | null>(null);
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [description, setDescription] = useState<string>("");
 
     const [showErrors, setShowErrors] = useState<boolean>(false);
@@ -58,15 +58,10 @@ function ReviewConstructor({
 
     //Current errors with form
     const errors = {
-        //Must have a flavor
-        flavor: {
-            enabled: flavor.length === 0,
-            message: "Flavor must not be empty.",
-        },
-        //Must have a type
-        type: {
-            enabled: type.length === 0,
-            message: "Type must not be empty.",
+        //Must have an order
+        order: {
+            enabled: order.length === 0,
+            message: "Order must not be empty.",
         },
         //Location must be selected
         location: {
@@ -90,13 +85,21 @@ function ReviewConstructor({
         HTMLInputElement
     > = useCallback((e) => {
         if (e.target.files && e.target.files.length > 0) {
-            let fr = new FileReader();
-            fr.onload = (e) => {
-                setImageFile((e.target?.result as string) ?? null);
-            };
-            fr.readAsDataURL(e.target.files[0]);
+            setImageFile(e.target.files[0]);
         }
     }, []);
+
+    useEffect(() => {
+        if (imageFile) {
+            let fr = new FileReader();
+            fr.onload = (e) => {
+                setImagePreview((e.target?.result as string) ?? null);
+            };
+            fr.readAsDataURL(imageFile);
+        } else {
+            setImagePreview(null);
+        }
+    }, [imageFile]);
 
     const namesOnly = useMemo(
         () => locationOptions.map((loc) => loc.name),
@@ -129,9 +132,8 @@ function ReviewConstructor({
             const newReview: ReviewData = {
                 id: "",
                 location_id: location.id,
-                order: flavor,
+                order: order,
                 picture_url: "",
-                coffee_type: type,
                 milk: milk,
                 temp: temp,
                 rating: rating * 20,
@@ -143,8 +145,7 @@ function ReviewConstructor({
 
             if (result) {
                 //Reset
-                setFlavor("");
-                setType("");
+                setOrder("");
                 setMilk("");
                 setTemp("hot");
 
@@ -178,30 +179,17 @@ function ReviewConstructor({
 
     return (
         <Grid container spacing={4} sx={{ flexGrow: "1" }}>
-            <Grid size={6}>
+            <Grid size={12}>
                 <TextField
-                    id="flavor"
-                    label="Flavor"
-                    value={flavor}
-                    onChange={(e) => setFlavor(e.target.value)}
-                    error={showErrors && errors.flavor.enabled}
+                    id="order"
+                    label="Order"
+                    value={order}
+                    onChange={(e) => setOrder(e.target.value)}
+                    error={showErrors && errors.order.enabled}
                     helperText={
                         showErrors &&
-                        errors.flavor.enabled &&
-                        errors.flavor.message
-                    }
-                    fullWidth
-                />
-            </Grid>
-            <Grid size={6}>
-                <TextField
-                    id="type"
-                    label="Type"
-                    value={type}
-                    onChange={(e) => setType(e.target.value)}
-                    error={showErrors && errors.type.enabled}
-                    helperText={
-                        showErrors && errors.type.enabled && errors.type.message
+                        errors.order.enabled &&
+                        errors.order.message
                     }
                     fullWidth
                 />
@@ -292,11 +280,11 @@ function ReviewConstructor({
                     spacing={2}
                     sx={{ justifyContent: "center", alignItems: "center" }}
                 >
-                    {imageFile && (
+                    {imagePreview && (
                         <img
                             width={128}
                             height={128}
-                            src={imageFile}
+                            src={imagePreview}
                             style={{ outline: "6px ridge gray" }}
                         />
                     )}

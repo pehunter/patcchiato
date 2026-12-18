@@ -4,6 +4,16 @@ resource "aws_s3_bucket" "static" {
   bucket = "sip-bucket-19230123"
 }
 
+resource "aws_s3_bucket_cors_configuration" "presigned-cors" {
+  bucket = aws_s3_bucket.static.id
+
+  cors_rule {
+    allowed_methods = ["PUT"]
+    allowed_headers = ["*"]
+    allowed_origins = ["*"]
+  }
+}
+
 locals {
   mime_types = {
     "html" = "text/html"
@@ -38,7 +48,7 @@ data "aws_iam_policy_document" "cloudfront-read" {
 
     actions = ["s3:GetObject"]
 
-    resources = ["${aws_s3_bucket.static.arn}/*"]
+    resources = ["${aws_s3_bucket.static.arn}/*", "${aws_s3_bucket.static.arn}/images/*"]
 
     condition {
       test     = "StringEquals"

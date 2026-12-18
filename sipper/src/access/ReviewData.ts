@@ -10,7 +10,6 @@ export type ReviewData = {
   location_id: string;
   order: string;
   picture_url: string;
-  coffee_type: string;
   milk: Milky;
   temp: Temperature;
   rating: number;
@@ -34,7 +33,7 @@ function isAddReview(data: unknown): data is AddReviewOutput {
 }
 
 //Retrieve data for review with the given id
-export async function retrieveReview(id: number): Promise<ReviewData | null> {
+export async function retrieveReview(id: string): Promise<ReviewData | null> {
   const url = new URL(env.api_url + `/review/${id}`);
   return await fetch(url)
       .then((value) => value.json())
@@ -53,7 +52,7 @@ export async function retrieveReview(id: number): Promise<ReviewData | null> {
 //Add a new review to server, returning the new object if successful
 export async function addReview(
     review: ReviewData,
-    image: string
+    image: File
 ): Promise<string | null> {
     //Construct URL
     const url = new URL(env.api_url + "/review");
@@ -77,7 +76,7 @@ export async function addReview(
                 fetch(response.presigned_url, {
                     method: "PUT",
                     headers: {
-                        "Content-Type": "application/octet-stream"
+                        "Content-Type": image.type
                     },
                     body: image
                 })

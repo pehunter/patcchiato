@@ -5,7 +5,8 @@ resource "aws_apigatewayv2_api" "gateway" {
 
   cors_configuration {
     allow_origins = ["*"]
-    allow_headers = ["GET", "POST"]
+    allow_headers = ["Content-Type", "Authorization"]
+    allow_methods = ["GET", "POST"]
   }
 }
 
@@ -15,6 +16,17 @@ resource "aws_apigatewayv2_stage" "api-default-stage" {
   auto_deploy = true
 
   depends_on = [aws_apigatewayv2_route.add-location, aws_apigatewayv2_route.add-review, aws_apigatewayv2_route.get-location, aws_apigatewayv2_route.get-review, aws_apigatewayv2_route.get-reviews-location, aws_apigatewayv2_route.search-location]
+}
+
+resource "aws_apigatewayv2_integration" "lambda-integration" {
+  api_id           = aws_apigatewayv2_api.gateway.id
+  integration_type = "AWS_PROXY"
+
+  description        = "Trigger Lambda to manage review & location CR(UD)"
+  integration_method = "POST"
+  integration_uri    = aws_lambda_function.lambda-server.invoke_arn
+
+  payload_format_version = "2.0"
 }
 
 #Lambda
@@ -77,7 +89,7 @@ data "aws_iam_policy_document" "lambda-exec-policy" {
       "s3:PutObject",
     ]
 
-    resources = [aws_dynamodb_table.location-table.arn, aws_dynamodb_table.review-table.arn, aws_s3_bucket.static.arn]
+    resources = [aws_dynamodb_table.location-table.arn, aws_dynamodb_table.review-table.arn, "${aws_s3_bucket.static.arn}/*", "${aws_s3_bucket.static.arn}/images/*"]
   }
 }
 
