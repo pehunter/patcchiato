@@ -1,0 +1,68 @@
+name: "Deploy Using Terraform"
+
+on:
+    push:
+        branches: master
+
+env:
+  TF_VERSION: "1.15.9"
+  AWS_REGION: "us-east-1"
+
+permissions:
+      id-token: write   # This is required for requesting the JWT
+      contents: read    # This is required for actions/checkout
+      pull-requests: write
+
+jobs:
+  init-aws:
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    name: "Initialize pre-deployment AWS services"
+    runs-on: self-hosted
+    outputs: 
+      api_url: ${{ steps.api_url.outputs.api_url }}
+      cloudfront_url: ${{ steps.cloudfront_url.outputs.cloudfront_url }}
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v4
+      
+      - name: "Configure AWS"
+        uses: aws-actions/configure-aws-credentials@v1.7.0
+        with:
+          role-to-assume: arn:aws:iam::981268234367:role/GitHubAction-AssumeRoleWithAction
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: "Setup Terraform"
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.15.9"
+      
+      - name: "Terraform Format Check"
+        run: terraform fmt -check
+
+      - name: "Terraform Init"
+        run: terraform init
+
+      - name: "Terraform Validate"
+        run: terraform validate
+        
+      - name: "Terraform Selective Apply"
+        run: terraform apply --target aws_apigatewayv2_api.gateway --target aws_cloudfront_distribution.sipper-dist
+        
+      - name: "Export Terraform outputs to env"
+        run: export $(terraform output | awk '{ print $1 "=" $3 }')
+        
+      - id: api_url
+        name: "Output API url"
+        run: echo "api_url=$api_url" >> "$GITHUB_OUTPUT"
+
+      - id: cloudfront_url
+        name: "Output Cloudfront url"
+        run: echo "cloudfront_url=$cloudfront_url" >> "$GITHUB_OUTPUT"
+  test:
+    runs-on: self-hosted
+    needs: init-aws
+    steps:
+      - env:
+          CLOUDFRONT_URL: ${{needs.init-aws.outputs.cloudfront_url}}
+          API_URL: ${{needs.init-aws.outputs.api_url}}
+        run: echo "$CLOUDFRONT_URL $API_URL"
