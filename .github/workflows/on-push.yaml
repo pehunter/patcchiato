@@ -19,8 +19,8 @@ jobs:
     name: "Initialize pre-deployment AWS services"
     runs-on: self-hosted
     outputs: 
-      api_url: ${{ steps.api_url.outputs.api_url }}
-      cloudfront_url: ${{ steps.cloudfront_url.outputs.cloudfront_url }}
+      api_url: ${{ steps.export.outputs.api_url }}
+      cloudfront_url: ${{ steps.export.outputs.cloudfront_url }}
     steps:
       - name: "Checkout"
         uses: actions/checkout@v4
@@ -48,19 +48,11 @@ jobs:
       - name: "Terraform Selective Apply"
         run: terraform apply --target aws_apigatewayv2_api.gateway --target aws_cloudfront_distribution.sipper-dist -auto-approve
         
-      - name: "Export Terraform outputs to env"
+      - id: export
+        name: "Export Terraform outputs to env"
         run: |
           echo $(terraform output | awk '{ print $1 "=" $3 }')
-          export $(terraform output | awk '{ print $1 "=" $3 }')
-          env
-        
-      - id: api_url
-        name: "Output API url"
-        run: echo "api_url=$api_url" >> "$GITHUB_OUTPUT"
-
-      - id: cloudfront_url
-        name: "Output Cloudfront url"
-        run: echo "cloudfront_url=$cloudfront_url" >> "$GITHUB_OUTPUT"
+          echo $(terraform output | awk '{ print $1 "=" $3 }') >> $GITHUB_OUTPUT
   test:
     runs-on: self-hosted
     needs: init-aws
