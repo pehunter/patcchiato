@@ -2,7 +2,7 @@
 
 A website where you can look at reviews I've left for different cafes.
 
-You can access it [here](d9s5j1n3xqdui.cloudfront.net).
+You can access it [here](https://d9s5j1n3xqdui.cloudfront.net/).
 
 ## Technical goals
  - Uses the following AWS services:
