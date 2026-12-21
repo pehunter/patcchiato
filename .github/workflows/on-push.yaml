@@ -87,9 +87,9 @@ jobs:
         with:
             name: lambda
             path: artifacts/lambda
-  link:
+  deploy:
     runs-on: self-hosted
-    needs: [build-frontend, build-lambda]
+    needs: [build-frontend, build-lambda, init-aws]
     steps:
       - name: "Download frontend artifact"
         uses: actions/download-artifact@v5
@@ -103,12 +103,5 @@ jobs:
             path: artifacts/lambda
             name: lambda
 
-      - name: "Test"
-        run: |
-          ls
-          echo "-------"
-          ls artifacts
-          echo "-------"
-          ls artifacts/static
-          echo "-------"
-          ls artifacts/lambda
+      - name: "Terraform Apply"
+        run: terraform apply -auto-approve
