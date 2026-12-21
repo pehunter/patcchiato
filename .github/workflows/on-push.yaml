@@ -23,10 +23,10 @@ jobs:
       cloudfront_url: ${{ steps.export.outputs.cloudfront_url }}
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       
       - name: "Configure AWS"
-        uses: aws-actions/configure-aws-credentials@v1.7.0
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::981268234367:role/GitHubAction-AssumeRoleWithAction
           aws-region: ${{ env.AWS_REGION }}
@@ -58,7 +58,7 @@ jobs:
     needs: init-aws
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: "Build"
         env:
           CLOUDFRONT_URL: ${{needs.init-aws.outputs.cloudfront_url}}
@@ -68,7 +68,7 @@ jobs:
              npm i
              npx vite build
       - name: "Archive static"
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
             name: frontend
             path: artifacts/static
@@ -77,21 +77,21 @@ jobs:
     needs: init-aws
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: "Cache dependencies"
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            artifacts/lambda
+            target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
       - name: "Build"
         run: |
              cd lambda-runtime
              ./build-lambda.sh
       - name: "Archive lambda"
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
             name: lambda
             path: artifacts/lambda
@@ -100,19 +100,19 @@ jobs:
     needs: [build-frontend, build-lambda, init-aws]
     steps:
       - name: "Download frontend artifact"
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
             path: artifacts/static
             name: frontend
 
       - name: "Download lambda artifact"
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
             path: artifacts/lambda
             name: lambda
 
       - name: "Configure AWS"
-        uses: aws-actions/configure-aws-credentials@v1.7.0
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::981268234367:role/GitHubAction-AssumeRoleWithAction
           aws-region: ${{ env.AWS_REGION }}
