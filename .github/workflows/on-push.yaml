@@ -104,6 +104,8 @@ jobs:
         uses: actions/checkout@v7
       - name: "Fill template README"
         run: sed 's/<cloudfront_url>/'${{needs.init-aws.outputs.cloudfront_url}}'/g' README.template.md > README.md
+        env:
+          CLOUDFRONT_URL: ${{needs.init-aws.outputs.cloudfront_url}}
       - name: "Create commit"
         run: |
               git config user.email "github-actions[bot]@users.noreply.github.com"
