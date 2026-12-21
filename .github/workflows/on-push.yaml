@@ -48,7 +48,7 @@ jobs:
         run: terraform validate
         
       - name: "Terraform Selective Apply"
-        run: terraform apply --target aws_apigatewayv2_api.gateway --target aws_cloudfront_distribution.sipper-dist -auto-approve
+        run: terraform apply --target aws_apigatewayv2_api.gateway --target aws_cloudfront_distribution.sipper-dist --target aws_cognito_user_pool.patchhiato-pool --target aws_cognito_user_pool_client.patcchiato-app-client -auto-approve
         
       - id: export-api
         name: "Export api url to env"
