@@ -2,7 +2,7 @@
 
 A website where you can look at reviews I've left for different cafes.
 
-You can access it [here](https://d9s5j1n3xqdui.cloudfront.net/).
+You can access it [here](https://dm6s9osxothcv.cloudfront.net/).
 
 ## Technical goals
  - Uses the following AWS services:
@@ -12,6 +12,8 @@ You can access it [here](https://d9s5j1n3xqdui.cloudfront.net/).
     - API Gateway
     - Lambda
     - IAM/Policies
+    - Cognito
+ - Identity management using OAuth
  - React frontend using Leaflet and Material UI
     - Map tiling uses OpenStreetMaps.
  - Rust lambda function using official AWS Rust SDK and Axum
@@ -23,7 +25,6 @@ You can access it [here](https://d9s5j1n3xqdui.cloudfront.net/).
  - Automated deployment using Github Actions
 
 ## Todo
- - Authenticate POST requests
  - UI could be more intuitive
  - Leaflet markers not rendering
  - Image showcasing website in readme
