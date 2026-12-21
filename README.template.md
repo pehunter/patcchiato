@@ -12,6 +12,8 @@ You can access it [here](https://<cloudfront_url>/).
     - API Gateway
     - Lambda
     - IAM/Policies
+    - Cognito
+ - Identity management using OAuth
  - React frontend using Leaflet and Material UI
     - Map tiling uses OpenStreetMaps.
  - Rust lambda function using official AWS Rust SDK and Axum
@@ -23,7 +25,6 @@ You can access it [here](https://<cloudfront_url>/).
  - Automated deployment using Github Actions
 
 ## Todo
- - Authenticate POST requests
  - UI could be more intuitive
  - Leaflet markers not rendering
  - Image showcasing website in readme

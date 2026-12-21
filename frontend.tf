@@ -1,7 +1,7 @@
 #Bucket
 
 resource "aws_s3_bucket" "static" {
-  bucket = "sip-bucket-19230123"
+  bucket        = "sip-bucket-19230123"
   force_destroy = true
 }
 

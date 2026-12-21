@@ -1,4 +1,11 @@
 .terraform/*
 .terraform*
 terraform.tfstate*
-artifacts/*
+
+artifacts/lambda
+artifacts/static/*
+!artifacts/static/layers.png
+!artifacts/static/layers-2x.png
+!artifacts/static/marker-icon-2x.png
+!artifacts/static/marker-icon.png
+!artifacts/static/marker-shadow.png
