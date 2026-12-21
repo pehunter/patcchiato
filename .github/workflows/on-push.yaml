@@ -53,11 +53,32 @@ jobs:
         run: |
           echo $(terraform output api_url | awk '{ str = $0; gsub("\"", "", str); print "api_url=" str }') >> $GITHUB_OUTPUT
           echo $(terraform output cloudfront_url  | awk '{ str = $0; gsub("\"", "", str); print "cloudfront_url  =" str }') >> $GITHUB_OUTPUT
-  test:
+  build-frontend:
     runs-on: self-hosted
     needs: init-aws
     steps:
-      - env:
+      - name: "Checkout"
+        uses: actions/checkout@v4
+      - name: "Build"
+        env:
           CLOUDFRONT_URL: ${{needs.init-aws.outputs.cloudfront_url}}
-          API_URL: ${{needs.init-aws.outputs.api_url}}
-        run: env
+          VITE_API_URL: ${{needs.init-aws.outputs.api_url}}
+        run: cd frontend
+             npx vite build
+      - name: "Archive static"
+        uses: actions/upload-artifact@v4
+        with:
+            name: frontend
+            path: artifacts/static
+  link:
+    runs-on: self-hosted
+    needs: build-frontend
+    steps:
+      - name: "Download frontend artifact"
+        uses: actions/download-artifact@v5
+        with:
+            name: frontend
+      - name: "Test"
+        run: |
+          ls
+          ls artifacts
