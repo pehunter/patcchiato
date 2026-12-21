@@ -65,6 +65,7 @@ jobs:
           VITE_API_URL: ${{needs.init-aws.outputs.api_url}}
         run: |
              cd frontend
+             npm i
              npx vite build
       - name: "Archive static"
         uses: actions/upload-artifact@v4
