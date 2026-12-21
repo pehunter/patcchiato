@@ -10,7 +10,7 @@ output "cloudfront_url" {
 
 output "cognito_oidc_url" {
   description = "URL for cognito identity provider"
-  value       = aws_cognito_user_pool.patcchiato-pool.endpoint
+  value       = "https://${aws_cognito_user_pool.patcchiato-pool.endpoint}"
 }
 
 output "frontend_client_token" {
