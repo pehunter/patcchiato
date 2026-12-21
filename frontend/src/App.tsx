@@ -21,6 +21,9 @@ const cognitoAuthConfig: AuthProviderProps = {
     response_type: "code",
     scope: "email openid"
 }
+
+console.log(cognitoAuthConfig);
+
 function App() {
     
     return (
