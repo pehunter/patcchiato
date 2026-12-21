@@ -2,7 +2,7 @@
 
 A website where you can look at reviews I've left for different cafes.
 
-You can access it [here](<cloudfront_url>).
+You can access it [here](https://<cloudfront_url>/).
 
 ## Technical goals
  - Uses the following AWS services:
