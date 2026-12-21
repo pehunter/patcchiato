@@ -56,7 +56,7 @@ jobs:
       - id: export-cloudfront
         name: "Export cloudfront url to env"
         run: |
-          echo $(terraform output cloudfront_url  | awk '{ print "cloudfront_url  =" $0 }') >> $GITHUB_OUTPUT
+          echo $(terraform output cloudfront_url  | awk '{ print "cloudfront_url=" $0 }') >> $GITHUB_OUTPUT
   build-frontend:
     runs-on: self-hosted
     needs: init-aws
