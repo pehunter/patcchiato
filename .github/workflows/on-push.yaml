@@ -97,16 +97,26 @@ jobs:
   update-readme:
     runs-on: self-hosted
     needs: init-aws
+    permissions:
+      contents: write
     steps:
+      - name: "Checkout"
+        uses: actions/checkout@v7
       - name: "Fill template README"
+        run: sed 's/<cloudfront_url>/$CLOUDFRONT_URL/g' README.template.md > README.md
+        env:
+            CLOUDFRONT_URL: ${{needs.init-aws.outputs.cloudfront_url}}
+      - name: "Create commit"
         run: |
-              sed 's/<cloudfront_url>/$CLOUDFRONT_URL/g' README.template.md > README.md
               git config user.email "github-actions[bot]@users.noreply.github.com"
               git config user.email "github-actions[bot]@users.noreply.github.com"
               git commit -am "(Automated) Update README.md"
-              git push
-        env:
-            CLOUDFRONT_URL: ${{needs.init-aws.outputs.cloudfront_url}}
+      - name: "Push"
+        uses: ad-m/github-push-action@master
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: ${{ github.ref }}
+        
   deploy:
     runs-on: self-hosted
     needs: [build-frontend, build-lambda, init-aws]
