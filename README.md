@@ -1,3 +1,3 @@
 Sample README
 
-cloudfront is test
+cloudfront is $CLOUDFRONT_URL
