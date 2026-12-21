@@ -1,3 +1,3 @@
 Sample README
 
-cloudfront is 
+cloudfront is d9s5j1n3xqdui.cloudfront.net
