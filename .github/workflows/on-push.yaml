@@ -63,7 +63,8 @@ jobs:
         env:
           CLOUDFRONT_URL: ${{needs.init-aws.outputs.cloudfront_url}}
           VITE_API_URL: ${{needs.init-aws.outputs.api_url}}
-        run: cd frontend
+        run: |
+             cd frontend
              npx vite build
       - name: "Archive static"
         uses: actions/upload-artifact@v4
