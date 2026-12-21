@@ -101,7 +101,7 @@ jobs:
         uses: actions/download-artifact@v5
         with:
             path: artifacts/lambda
-            name: backend
+            name: lambda
 
       - name: "Test"
         run: |
