@@ -103,7 +103,7 @@ jobs:
       - name: "Checkout"
         uses: actions/checkout@v7
       - name: "Fill template README"
-        run: sed 's/<cloudfront_url>/$CLOUDFRONT_URL/g' README.template.md > README.md
+        run: sed "s/<cloudfront_url>/$CLOUDFRONT_URL/g" README.template.md > README.md
         env:
             CLOUDFRONT_URL: ${{needs.init-aws.outputs.cloudfront_url}}
       - name: "Create commit"
