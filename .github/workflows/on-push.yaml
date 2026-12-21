@@ -83,4 +83,7 @@ jobs:
       - name: "Test"
         run: |
           ls
+          echo "-------"
           ls artifacts
+          echo "-------"
+          ls artifacts/static
