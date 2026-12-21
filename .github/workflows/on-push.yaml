@@ -21,8 +21,8 @@ jobs:
     outputs: 
       api_url: ${{ steps.export-api.outputs.api_url }}
       cloudfront_url: ${{ steps.export-cloudfront.outputs.cloudfront_url }}
-      cognito_oidc_url: ${{ steps.export-oauth-client-id.outputs.cognito_oidc_url }}
-      frontend_client_token: ${{ steps.export-cloudfront.outputs.frontend_client_token }}
+      cognito_oidc_url: ${{ steps.export-oauth-endpoint.outputs.cognito_oidc_url }}
+      frontend_client_token: ${{ steps.export-oauth-client-id.outputs.frontend_client_token }}
     steps:
       - name: "Checkout"
         uses: actions/checkout@v7
