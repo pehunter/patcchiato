@@ -1,8 +1,8 @@
 # Patcchiato
 
-A website where you can look at reviews I've left for different cafes I've been to.
+A website where you can look at reviews I've left for different cafes.
 
-You can currently access it at <b><a>d9s5j1n3xqdui.cloudfront.net</a></b>.
+You can access it [here](d9s5j1n3xqdui.cloudfront.net).
 
 ## Technical goals
  - Uses the following AWS services:
