@@ -21,6 +21,9 @@ resource "aws_apigatewayv2_route" "add-location" {
   api_id    = aws_apigatewayv2_api.gateway.id
   route_key = "POST /location"
   target    = "integrations/${aws_apigatewayv2_integration.lambda-integration.id}"
+
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.post-request-protection.id
 }
 
 #DynamoDB

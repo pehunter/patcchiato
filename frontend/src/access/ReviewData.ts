@@ -52,7 +52,8 @@ export async function retrieveReview(id: string): Promise<ReviewData | null> {
 //Add a new review to server, returning the new object if successful
 export async function addReview(
     review: ReviewData,
-    image: File
+    image: File,
+    token: string
 ): Promise<string | null> {
     //Construct URL
     const url = new URL(env.api_url + "/review");
@@ -62,6 +63,7 @@ export async function addReview(
         method: "POST",
         headers: {
             "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify(review),
     })

@@ -21,6 +21,8 @@ jobs:
     outputs: 
       api_url: ${{ steps.export-api.outputs.api_url }}
       cloudfront_url: ${{ steps.export-cloudfront.outputs.cloudfront_url }}
+      cognito_oidc_url: ${{ steps.export-oauth-client-id.outputs.cognito_oidc_url }}
+      frontend_client_token: ${{ steps.export-cloudfront.outputs.frontend_client_token }}
     steps:
       - name: "Checkout"
         uses: actions/checkout@v7
@@ -57,6 +59,16 @@ jobs:
         name: "Export cloudfront url to env"
         run: |
           echo $(terraform output cloudfront_url  | awk '{ print "cloudfront_url=" $0 }') >> $GITHUB_OUTPUT
+
+      - id: export-oauth-endpoint
+        name: "Export cognito oauth endpoint to env"
+        run: |
+          echo $(terraform output cognito_oidc_url  | awk '{ print "cognito_oidc_url=" $0 }') >> $GITHUB_OUTPUT
+
+      - id: export-oauth-client-id
+        name: "Export frontend client ID to env"
+        run: |
+          echo $(terraform output frontend_client_token  | awk '{ print "frontend_client_token=" $0 }') >> $GITHUB_OUTPUT
   build-frontend:
     runs-on: self-hosted
     needs: init-aws
@@ -66,6 +78,8 @@ jobs:
       - name: "Build"
         env:
           VITE_API_URL: ${{needs.init-aws.outputs.api_url}}
+          VITE_OAUTH_URL: ${{needs.init-aws.outputs.cognito_oidc_url}}
+          VITE_OAUTH_CLIENT_ID: ${{needs.init-aws.outputs.frontend_client_token}}
         run: |
              cd frontend
              npm i

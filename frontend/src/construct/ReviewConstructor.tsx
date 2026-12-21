@@ -39,6 +39,7 @@ function ReviewConstructor({
     submitStatus,
     setSubmitStatus,
     onSubmit: onSuccess,
+    token
 }: ConstructorProps) {
     const [order, setOrder] = useState<string>("");
     const [milk, setMilk] = useState<Milky>("");
@@ -141,7 +142,7 @@ function ReviewConstructor({
                 date: new Date(),
             };
 
-            const result = await addReview(newReview, imageFile);
+            const result = await addReview(newReview, imageFile, token);
 
             if (result) {
                 //Reset

@@ -100,6 +100,7 @@ export async function searchLocations(
 //Add a new location to server, returning the new object if successful
 export async function addLocation(
     location: LocationData,
+    token: string
 ): Promise<LocationData | null> {
     //Construct URL
     const url = new URL(env.api_url + "/location");
@@ -109,6 +110,7 @@ export async function addLocation(
         method: "POST",
         headers: {
             "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
         },
         body: JSON.stringify(location),
     })

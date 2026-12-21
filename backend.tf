@@ -29,6 +29,18 @@ resource "aws_apigatewayv2_integration" "lambda-integration" {
   payload_format_version = "2.0"
 }
 
+resource "aws_apigatewayv2_authorizer" "post-request-protection" {
+  name             = "PostProtect"
+  api_id           = aws_apigatewayv2_api.gateway.id
+  authorizer_type  = "JWT"
+  identity_sources = ["$request.header.Authorization"]
+
+  jwt_configuration {
+    issuer   = "https://${aws_cognito_user_pool.patcchiato-pool.endpoint}"
+    audience = [aws_cognito_user_pool_client.patcchiato-app-client.id]
+  }
+}
+
 #Lambda
 
 data "archive_file" "lambda-archive" {

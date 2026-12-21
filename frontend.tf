@@ -2,6 +2,7 @@
 
 resource "aws_s3_bucket" "static" {
   bucket = "sip-bucket-19230123"
+  force_destroy = true
 }
 
 resource "aws_s3_bucket_cors_configuration" "presigned-cors" {

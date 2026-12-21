@@ -10,6 +10,7 @@ function LocationConstructor({
     submitStatus,
     setSubmitStatus,
     onSubmit: onSuccess,
+    token 
 }: ConstructorProps) {
     const [name, setName] = useState<string>("");
     const [address, setAddress] = useState<string>("");
@@ -64,7 +65,7 @@ function LocationConstructor({
                 long: latlong.lng,
             };
 
-            const result = await addLocation(newLocation);
+            const result = await addLocation(newLocation, token);
 
             if (result) {
                 //Reset
