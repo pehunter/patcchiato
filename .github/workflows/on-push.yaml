@@ -51,8 +51,8 @@ jobs:
       - id: export
         name: "Export Terraform outputs to env"
         run: |
-          echo $(terraform output api_url | awk '{ print "api_url=" $0 }') >> $GITHUB_OUTPUT
-          echo $(terraform output cloudfront_url | awk '{ print "cloudfront_url=" $0 }') >> $GITHUB_OUTPUT
+          echo $(terraform output api_url | awk '{ str = $0; gsub("\"", "", str); print "api_url=" str }') >> $GITHUB_OUTPUT
+          echo $(terraform output cloudfront_url  | awk '{ str = $0; gsub("\"", "", str); print "cloudfront_url  =" str }') >> $GITHUB_OUTPUT
   test:
     runs-on: self-hosted
     needs: init-aws
