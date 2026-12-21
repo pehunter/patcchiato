@@ -5,7 +5,7 @@ output "api_url" {
 
 output "cloudfront_url" {
   description = "URL of the cloudfront distribution"
-  value       = "https://${aws_cloudfront_distribution.sipper-dist.domain_name}"
+  value       = aws_cloudfront_distribution.sipper-dist.domain_name
 }
 
 output "cognito_oidc_url" {
