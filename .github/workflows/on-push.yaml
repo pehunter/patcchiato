@@ -72,9 +72,24 @@ jobs:
         with:
             name: frontend
             path: artifacts/static
+  build-lambda:
+    runs-on: self-hosted
+    needs: init-aws
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v4
+      - name: "Build"
+        run: |
+             cd lambda-runtime
+             ./build-lambda.sh
+      - name: "Archive lambda"
+        uses: actions/upload-artifact@v4
+        with:
+            name: frontend
+            path: artifacts/lambda
   link:
     runs-on: self-hosted
-    needs: build-frontend
+    needs: [build-frontend, build-lambda]
     steps:
       - name: "Download frontend artifact"
         uses: actions/download-artifact@v5
