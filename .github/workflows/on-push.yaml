@@ -85,7 +85,7 @@ jobs:
       - name: "Archive lambda"
         uses: actions/upload-artifact@v4
         with:
-            name: frontend
+            name: lambda
             path: artifacts/lambda
   link:
     runs-on: self-hosted
@@ -94,7 +94,15 @@ jobs:
       - name: "Download frontend artifact"
         uses: actions/download-artifact@v5
         with:
+            path: artifacts/static
             name: frontend
+
+      - name: "Download lambda artifact"
+        uses: actions/download-artifact@v5
+        with:
+            path: artifacts/lambda
+            name: backend
+
       - name: "Test"
         run: |
           ls
@@ -102,3 +110,5 @@ jobs:
           ls artifacts
           echo "-------"
           ls artifacts/static
+          echo "-------"
+          ls artifacts/lambda
