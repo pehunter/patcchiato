@@ -22,6 +22,11 @@ resource "aws_cognito_user_pool_domain" "login-screen" {
   managed_login_version = 2
 }
 
+resource "aws_cognito_user_pool_ui_customization" "login-screen-default-ui" {
+  client_id = aws_cognito_user_pool_client.patcchiato-app-client.id
+  user_pool_id = aws_cognito_user_pool_domain.login-screen.user_pool_id
+}
+
 resource "random_password" "temp-pass" {
   length      = 16
   min_special = 1
