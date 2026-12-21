@@ -80,6 +80,7 @@ jobs:
           VITE_API_URL: ${{needs.init-aws.outputs.api_url}}
           VITE_OAUTH_URL: ${{needs.init-aws.outputs.cognito_oidc_url}}
           VITE_OAUTH_CLIENT_ID: ${{needs.init-aws.outputs.frontend_client_token}}
+          VITE_HOST_URL: ${{needs.init-aws.outputs.cloudfront_url}}
         run: |
              cd frontend
              npm i

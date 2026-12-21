@@ -17,7 +17,7 @@ import env from "./util/Injected";
 const cognitoAuthConfig: AuthProviderProps = {
     authority: env.identity_url,
     client_id: env.client_id,
-    redirect_uri: window.location.href,
+    redirect_uri: env.host_url,
     response_type: "code",
     scope: "email openid"
 }
