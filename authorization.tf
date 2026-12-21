@@ -23,8 +23,9 @@ resource "aws_cognito_user_pool_domain" "login-screen" {
 }
 
 resource "aws_cognito_user_pool_ui_customization" "login-screen-default-ui" {
-  client_id = aws_cognito_user_pool_client.patcchiato-app-client.id
+  client_id    = aws_cognito_user_pool_client.patcchiato-app-client.id
   user_pool_id = aws_cognito_user_pool_domain.login-screen.user_pool_id
+  css          = ".label-customizable {font-weight: 400;}"
 }
 
 resource "random_password" "temp-pass" {
