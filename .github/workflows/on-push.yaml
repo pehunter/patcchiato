@@ -46,10 +46,12 @@ jobs:
         run: terraform validate
         
       - name: "Terraform Selective Apply"
-        run: terraform apply --target aws_apigatewayv2_api.gateway --target aws_cloudfront_distribution.sipper-dist
+        run: terraform apply --target aws_apigatewayv2_api.gateway --target aws_cloudfront_distribution.sipper-dist -auto-approve
         
       - name: "Export Terraform outputs to env"
-        run: export $(terraform output | awk '{ print $1 "=" $3 }')
+        run: |
+          export $(terraform output | awk '{ print $1 "=" $3 }')
+          env
         
       - id: api_url
         name: "Output API url"
@@ -65,4 +67,4 @@ jobs:
       - env:
           CLOUDFRONT_URL: ${{needs.init-aws.outputs.cloudfront_url}}
           API_URL: ${{needs.init-aws.outputs.api_url}}
-        run: echo "$CLOUDFRONT_URL $API_URL"
+        run: env
