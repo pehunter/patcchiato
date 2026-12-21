@@ -78,6 +78,14 @@ jobs:
     steps:
       - name: "Checkout"
         uses: actions/checkout@v4
+      - name: "Cache dependencies"
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            artifacts/lambda
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
       - name: "Build"
         run: |
              cd lambda-runtime
@@ -102,6 +110,20 @@ jobs:
         with:
             path: artifacts/lambda
             name: lambda
+
+      - name: "Setup Terraform"
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.15.9"
+      
+      - name: "Terraform Format Check"
+        run: terraform fmt -check
+
+      - name: "Terraform Init"
+        run: terraform init
+
+      - name: "Terraform Validate"
+        run: terraform validate
 
       - name: "Terraform Apply"
         run: terraform apply -auto-approve
