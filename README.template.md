@@ -25,6 +25,31 @@ You can access it [here](https://<cloudfront_url>/).
     - <i>Note: Not exactly a one-step deployment process, but this is so the API and Cloudfront URLs can be injected into the frontend and readme.</i>
 - Automated deployment using Github Actions
 
+## Screenshots
+
+<table>
+<thead>
+<tr>
+<td align="center">Map View</td>
+<td align="center">Review List</td>
+<td align="center">Add Review</td>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<img src="screenshots/IMG_1017.jpeg" alt="Map view" width=300/>
+</td>
+<td>
+<img src="screenshots/IMG_1018.jpeg" alt="Review list" width=300/>
+</td>
+<td>
+<img src="screenshots/IMG_1019.jpeg" alt="Add review" width=300/>
+</td>
+</tr>
+</tbody>
+</table>
+
 ## Todo
 
 - UI could be more intuitive
