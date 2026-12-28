@@ -5,7 +5,8 @@ A website where you can look at reviews I've left for different cafes.
 You can access it [here](https://<cloudfront_url>/).
 
 ## Technical goals
- - Uses the following AWS services:
+
+- Uses the following AWS services:
     - Cloudfront
     - DynamoDB
     - S3
@@ -13,18 +14,17 @@ You can access it [here](https://<cloudfront_url>/).
     - Lambda
     - IAM/Policies
     - Cognito
- - Identity management using OAuth
- - React frontend using Leaflet and Material UI
+- Identity management using OAuth
+- React frontend using Leaflet and Material UI
     - Map tiling uses OpenStreetMaps.
- - Rust lambda function using official AWS Rust SDK and Axum
- - Locally deployable
+- Rust lambda function using official AWS Rust SDK and Axum
+- Locally deployable
     - The URL for the API is injected, so <code>vite serve</code> can host the site.
     - Lambda function can be used as a regular server if lambda feature is not present.
- - Infrastructure as code with Terraform
+- Infrastructure as code with Terraform
     - <i>Note: Not exactly a one-step deployment process, but this is so the API and Cloudfront URLs can be injected into the frontend and readme.</i>
- - Automated deployment using Github Actions
+- Automated deployment using Github Actions
 
 ## Todo
- - UI could be more intuitive
- - Leaflet markers not rendering
- - Image showcasing website in readme
+
+- UI could be more intuitive
