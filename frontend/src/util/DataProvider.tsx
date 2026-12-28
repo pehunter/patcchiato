@@ -36,17 +36,17 @@ const DataProvider = ({ children }: { children: React.ReactNode }) => {
     const setNewLocations = useCallback(
         (locs: LocationData[]) => {
             setLocations(locs);
-            if (locs.length > 0) {
-                onNewLocation(locs[0]);
-            }
         },
-        [setActiveLocation, setLocations],
+        [setLocations],
     );
 
     const onNewLocation = async (location: LocationData) => {
         let revs = await retrieveReviewsForLocation(location.id);
         setReviews(revs);
         setActiveLocation(location);
+
+        //Show locations near active
+        onSearch({ latitude: location.lat, longitude: location.long });
     };
 
     const onSearch = async (query: QueryParameters) => {

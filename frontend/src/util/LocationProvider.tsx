@@ -5,7 +5,7 @@ type LocationContextType = {
     requestedLocation: boolean;
     clientLocation: LatLng | null;
     locationFailed: boolean;
-    setClientLocation: (loc: LatLng) => void;
+    setClientLocation: (loc: LatLng | null) => void;
     setRequestedLocation: (requested: boolean) => void;
     locationFailedTrigger: () => void;
 };
@@ -13,7 +13,7 @@ type LocationContextType = {
 export const LocationContext = createContext<LocationContextType>({
     requestedLocation: false,
     clientLocation: null,
-    setClientLocation: (_loc: LatLng) => {},
+    setClientLocation: (_loc: LatLng | null) => {},
     setRequestedLocation: (_requested: boolean) => {},
     locationFailedTrigger: () => {},
     locationFailed: false,

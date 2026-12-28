@@ -13,6 +13,7 @@ function LocationAssist() {
     const { activeLocation, searchLocations } = useContext(DataContext);
     const {
         requestedLocation,
+        clientLocation,
         setRequestedLocation,
         setClientLocation,
         locationFailedTrigger,
@@ -26,7 +27,6 @@ function LocationAssist() {
         },
         locationfound: (event) => {
             //Update client location
-            console.log(event.latlng);
             setClientLocation(event.latlng);
             setRequestedLocation(false);
 
@@ -48,6 +48,7 @@ function LocationAssist() {
         if (requestedLocation && !issuedLocation.current) {
             map.locate();
             issuedLocation.current = true;
+
             //Location request finished
         } else if (!requestedLocation) {
             issuedLocation.current = false;
@@ -56,14 +57,24 @@ function LocationAssist() {
 
     //Handle map panning on new location
     useEffect(() => {
-        if (activeLocation && lastLocation !== activeLocation) {
+        if (clientLocation) {
+            map.panTo(clientLocation);
+            setClientLocation(null);
+        } else if (activeLocation && lastLocation !== activeLocation) {
             //Pan to location
             map.panTo([activeLocation.lat, activeLocation.long]);
 
             //Update last location so double-panning is prevented
             setLastLocation(activeLocation);
         }
-    }, [map, activeLocation, lastLocation, setLastLocation]);
+    }, [
+        map,
+        activeLocation,
+        lastLocation,
+        setLastLocation,
+        clientLocation,
+        setClientLocation,
+    ]);
 
     return <></>;
 }
